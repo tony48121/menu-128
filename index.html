@@ -3073,7 +3073,7 @@ function S(inner){
     }
     const vis = isMain
       ? Math.max(rowCount, rowCount>0?1:0)
-      : Math.max(Math.min(rowCount, maxVis), rowCount>0?1:0);
+      : Math.max(Math.min(rowCount, maxVis), rowCount>0?1:1);
     // Slack so the last selection bubble isn't clipped at the bottom edge.
     const slack = 0.18;
     listWrap.style.height=(vis*ROW_H_VW + slack)+'vw';
