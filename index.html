@@ -1492,27 +1492,7 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 .PWrapper.rendering #listWrap{transition:none!important;}
 #listWrap{transition:none!important;}
 #list{position:relative;z-index:2;width:100%;transition:none!important;}
-#selOverlay{display:none!important;}
-.PWrapper .PTabs .PTab.active:not(.is-header):not(.is-section){
-  background:transparent !important;
-}
-.PWrapper .PTabs .PTab.active:not(.is-header):not(.is-section)::after{
-  content:"";
-  position:absolute;
-  left:.11vw; right:.11vw; top:0; bottom:0;
-  background:rgba(var(--menu-color),0.55);
-  border:.04vw solid rgba(var(--menu-color),0.95);
-  border-radius:.3083vw;
-  box-shadow:0 0 .18vw .02vw rgba(var(--menu-color),0.85);
-  pointer-events:none;
-  z-index:0;
-}
-.PWrapper .PTabs .PTab.active.red-row:not(.is-header):not(.is-section)::after{
-  background:rgba(229,72,72,0.55);
-  border-color:rgba(229,72,72,0.95);
-  box-shadow:0 0 .18vw .02vw rgba(229,72,72,0.85);
-}
-.PWrapper .PTabs .PTab > *{position:relative; z-index:1;}
+#selOverlay{display:block!important;}
 .PTLabel > .fa-solid,
 .PTLabel .ico{
   display:inline-flex;
@@ -2719,7 +2699,8 @@ function S(inner){
     selOverlay.style.border = '0.04vw solid rgba('+color+', 0.95)';
     selOverlay.style.borderRadius = '.3083vw';
     selOverlay.style.boxShadow = '0vw 0vw .18vw .02vw rgba('+color+',0.85)';
-    selOverlay.style.transition = 'none';
+    const noAnim = !!window.__staticSelNoAnim;
+    selOverlay.style.transition = noAnim ? 'none' : 'top .12s ease-out, height .12s ease-out';
   }
   window.__staticUpdateHighlight = updateHighlight;
   window.__staticUpdateScrollBar = updateScrollBar;
@@ -3261,11 +3242,13 @@ function S(inner){
       if(forceRebuild || window.__staticVirtSig !== winSig){
         window.__staticVirtSig = winSig;
         window.__staticListSig = null;
+        window.__staticSelNoAnim = true;
         list.innerHTML='';
         const frag=document.createDocumentFragment();
         for(let i=start;i<end;i++) frag.appendChild(buildRow(rows[i], i, idx));
         list.appendChild(frag);
       } else {
+        window.__staticSelNoAnim = false;
         for(let i=0;i<list.children.length;i++){
           const el=list.children[i];
           if(!el || !el.dataset || el.dataset.idx==null) continue;
@@ -3281,11 +3264,13 @@ function S(inner){
       if(forceRebuild || window.__staticListSig !== listSig || list.children.length !== total){
         window.__staticListSig = listSig;
         window.__staticVirtSig = null;
+        window.__staticSelNoAnim = true;
         list.innerHTML='';
         const frag=document.createDocumentFragment();
         for(let i=0;i<total;i++) frag.appendChild(buildRow(rows[i], i, idx));
         list.appendChild(frag);
       } else {
+        window.__staticSelNoAnim = false;
         for(let i=0;i<list.children.length;i++){
           const el=list.children[i];
           if(!el || !el.dataset || el.dataset.idx==null) continue;
