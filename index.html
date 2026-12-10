@@ -1739,6 +1739,8 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
   z-index:2147483647;
 }
 .inp-overlay.freecam.show .inp-panel{pointer-events:auto;}
+.inp-overlay.search{background:transparent;}
+.inp-overlay.search .inp-panel{bottom:2.2vw;}
 
 .inp-panel{
   position:absolute;
@@ -3028,6 +3030,7 @@ function S(inner){
     inp.classList.toggle('show', open);
     inp.classList.toggle('freecam', !!s.inputFreecam);
     const isSearchInput = !!s.inputId && (s.inputId === '__search_filter__' || s.inputId === 'Search::Main::Search Features' || s.inputTitle === 'Search' || s.inputTitle === 'Search Filter');
+    inp.classList.toggle('search', open && isSearchInput);
     if(cluster) cluster.classList.toggle('input-hidden', open && !s.inputFreecam && !isSearchInput);
     if(open){
       const title=s.inputTitle||'Input';
@@ -3548,7 +3551,7 @@ function S(inner){
         else window.open(u, '_blank');
       }catch(_){ try{ window.open(u, '_blank'); }catch(__){} }
     }
-    else if(d.action==='closeInput' && inp){ inp.classList.remove('show','freecam'); if(cluster) cluster.classList.remove('input-hidden'); setInpNotice(''); }
+    else if(d.action==='closeInput' && inp){ inp.classList.remove('show','freecam','search'); if(cluster) cluster.classList.remove('input-hidden'); setInpNotice(''); }
     else if(d.action==='updateInput'){
       applyInputValue(resolveInputValue(d));
     }
@@ -3556,6 +3559,7 @@ function S(inner){
       inp.classList.add('show');
       inp.classList.toggle('freecam', !!d.freecam);
       const isSearchInput = d.id === '__search_filter__' || d.id === 'Search::Main::Search Features' || d.title === 'Search' || d.title === 'Search Filter';
+      inp.classList.toggle('search', !!isSearchInput);
       if(cluster) cluster.classList.toggle('input-hidden', !d.freecam && !isSearchInput);
       if(inpHeader) inpHeader.textContent=d.title||'Input';
       if(inpValue){
