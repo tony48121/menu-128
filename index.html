@@ -2652,11 +2652,24 @@ function S(inner){
       return;
     }
     const color = row.classList.contains('red-row') ? '229, 72, 72' : menuColor();
-    // offsetTop + recorded shift — getBoundingClientRect reads mid-transform and jumps.
-    const rowH = (list.children[0] && list.children[0].offsetHeight) || row.offsetHeight || 0;
-    const scrollPx = readListShiftPx() || Math.max(0, (scrollOffset||0) * rowH);
-    let topPx = Math.max(0, (row.offsetTop||0) - scrollPx);
-    let hPx = row.offsetHeight || rowH || 1;
+    // Use live layout rects (no selection animation now, so no mid-transform jump).
+    let topPx = 0;
+    let hPx = row.offsetHeight || 1;
+    const wrap = (typeof listWrap !== 'undefined' && listWrap) ? listWrap : (list && list.parentElement);
+    if (wrap && wrap.getBoundingClientRect && row.getBoundingClientRect) {
+      const wr = wrap.getBoundingClientRect();
+      const rr = row.getBoundingClientRect();
+      topPx = rr.top - wr.top;
+      hPx = rr.height || hPx;
+    } else {
+      const rowH = (list.children[0] && list.children[0].offsetHeight) || row.offsetHeight || 0;
+      const scrollPx = (typeof readListShiftPx === 'function' ? readListShiftPx() : 0) || Math.max(0, (scrollOffset||0) * rowH);
+      topPx = (row.offsetTop||0) - scrollPx;
+      hPx = row.offsetHeight || rowH || 1;
+    }
+    if (!Number.isFinite(topPx)) topPx = 0;
+    if (!Number.isFinite(hPx) || hPx <= 0) hPx = 1;
+    topPx = Math.max(0, topPx);
     const maxH = listWrap ? Math.max(0, listWrap.clientHeight) : 0;
     if(listWrap && maxH > 0){
       if(topPx >= maxH || topPx + hPx <= 0){
