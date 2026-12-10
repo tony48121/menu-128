@@ -2659,8 +2659,8 @@ function S(inner){
     if (wrap && wrap.getBoundingClientRect && row.getBoundingClientRect) {
       const wr = wrap.getBoundingClientRect();
       const rr = row.getBoundingClientRect();
-      topPx = Math.round(rr.top - wr.top);
-      hPx = Math.max(1, Math.round(row.offsetHeight || rr.height || hPx) - 1);
+      topPx = Math.round(rr.top - wr.top) + 1;
+      hPx = Math.max(1, Math.round(row.offsetHeight || rr.height || hPx) - 3);
     } else {
       const rowH = (list.children[0] && list.children[0].offsetHeight) || row.offsetHeight || 0;
       const scrollPx = (typeof readListShiftPx === 'function' ? readListShiftPx() : 0) || Math.max(0, (scrollOffset||0) * rowH);
