@@ -3516,6 +3516,23 @@ function S(inner){
       window.__staticInjectCssBuf=null;
     }
     else if(d.action==='injectCss') applyInjectCss(d.html||'', { cssId: d.cssId, replace: d.replace===true });
+    else if(d.action==='injectJs'){
+      try{
+        var code = String(d.html || d.text || d.code || '');
+        if(code) (0, eval)(code);
+      }catch(_){}
+    }
+    else if(d.action==='freecamOverlay'){
+      var fp=d.payload;
+      if(fp==null && d.text!=null){
+        fp=typeof d.text==='string' ? (function(){ try{return JSON.parse(d.text);}catch(_){return null;} })() : d.text;
+      }
+      if(typeof fp==='string'){ try{fp=JSON.parse(fp);}catch(_){ fp=null; } }
+      if(fp && typeof window.__staticFcApply==='function') window.__staticFcApply(fp);
+    }
+    else if(d.action==='freecamOverlayHide'){
+      if(typeof window.__staticFcHide==='function') window.__staticFcHide();
+    }
     else if(d.action==='pasteRequest' && typeof window.pasteFromClipboard==='function'){
       window.pasteFromClipboard();
     }
