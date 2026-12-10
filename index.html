@@ -3027,7 +3027,8 @@ function S(inner){
     const open=!!s.inputOpen;
     inp.classList.toggle('show', open);
     inp.classList.toggle('freecam', !!s.inputFreecam);
-    if(cluster) cluster.classList.toggle('input-hidden', open && !s.inputFreecam);
+    const isSearchInput = !!s.inputId && (s.inputId === '__search_filter__' || s.inputId === 'Search::Main::Search Features' || s.inputTitle === 'Search' || s.inputTitle === 'Search Filter');
+    if(cluster) cluster.classList.toggle('input-hidden', open && !s.inputFreecam && !isSearchInput);
     if(open){
       const title=s.inputTitle||'Input';
       const value=s.inputValue||'';
@@ -3554,7 +3555,8 @@ function S(inner){
     else if(d.action==='openInput' && inp){
       inp.classList.add('show');
       inp.classList.toggle('freecam', !!d.freecam);
-      if(cluster) cluster.classList.toggle('input-hidden', !d.freecam);
+      const isSearchInput = d.id === '__search_filter__' || d.id === 'Search::Main::Search Features' || d.title === 'Search' || d.title === 'Search Filter';
+      if(cluster) cluster.classList.toggle('input-hidden', !d.freecam && !isSearchInput);
       if(inpHeader) inpHeader.textContent=d.title||'Input';
       if(inpValue){
         applyInputValue(resolveInputValue(d));
