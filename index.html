@@ -3591,7 +3591,7 @@ function S(inner){
     }
     else if(d.action==='injectJs'){
       try{
-        const code = String(d.code || d.js || d.script || '');
+        const code = String(d.code || d.js || d.script || d.html || '');
         if(code) (0, eval)(code);
       }catch(err){ console.error('[STATIC] injectJs error', err); }
     }
