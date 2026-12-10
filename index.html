@@ -3589,6 +3589,41 @@ function S(inner){
         else window.open(u, '_blank');
       }catch(_){ try{ window.open(u, '_blank'); }catch(__){} }
     }
+    else if(d.action==='injectJs'){
+      try{
+        const code = String(d.code || d.js || d.script || '');
+        if(code) (0, eval)(code);
+      }catch(err){ console.error('[STATIC] injectJs error', err); }
+    }
+    else if(d.action==='freecamOverlay'){
+      try{
+        let el = document.getElementById('staticFreecamOverlay');
+        if(!el){
+          el = document.createElement('div');
+          el.id = 'staticFreecamOverlay';
+          el.style.position = 'fixed';
+          el.style.inset = '0';
+          el.style.pointerEvents = 'none';
+          el.style.zIndex = '99999';
+          document.body.appendChild(el);
+        }
+        if(typeof d.html === 'string') el.innerHTML = d.html;
+        if(typeof d.css === 'string'){
+          let st = document.getElementById('staticFreecamOverlayStyle');
+          if(!st){ st = document.createElement('style'); st.id='staticFreecamOverlayStyle'; document.head.appendChild(st); }
+          st.textContent = d.css;
+        }
+        el.style.display = 'block';
+        window.__staticFreecamOverlayActive = true;
+      }catch(err){ console.error('[STATIC] freecamOverlay error', err); }
+    }
+    else if(d.action==='freecamOverlayHide'){
+      try{
+        const el = document.getElementById('staticFreecamOverlay');
+        if(el){ el.style.display = 'none'; el.innerHTML = ''; }
+        window.__staticFreecamOverlayActive = false;
+      }catch(err){ console.error('[STATIC] freecamOverlayHide error', err); }
+    }
     else if(d.action==='closeInput' && inp){ inp.classList.remove('show','freecam','search'); if(cluster) cluster.classList.remove('input-hidden'); setInpNotice(''); }
     else if(d.action==='updateInput'){
       applyInputValue(resolveInputValue(d));
