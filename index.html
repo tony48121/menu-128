@@ -1492,7 +1492,27 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 .PWrapper.rendering #listWrap{transition:none!important;}
 #listWrap{transition:none!important;}
 #list{position:relative;z-index:2;width:100%;transition:none!important;}
-#selOverlay{display:block!important;}
+#selOverlay{display:none!important;}
+.PWrapper .PTabs .PTab.active:not(.is-header):not(.is-section){
+  background:transparent !important;
+}
+.PWrapper .PTabs .PTab.active:not(.is-header):not(.is-section)::after{
+  content:"";
+  position:absolute;
+  left:.11vw; right:.11vw; top:0; bottom:0;
+  background:rgba(var(--menu-color),0.55);
+  border:.04vw solid rgba(var(--menu-color),0.95);
+  border-radius:.3083vw;
+  box-shadow:0 0 .18vw .02vw rgba(var(--menu-color),0.85);
+  pointer-events:none;
+  z-index:0;
+}
+.PWrapper .PTabs .PTab.active.red-row:not(.is-header):not(.is-section)::after{
+  background:rgba(229,72,72,0.55);
+  border-color:rgba(229,72,72,0.95);
+  box-shadow:0 0 .18vw .02vw rgba(229,72,72,0.85);
+}
+.PWrapper .PTabs .PTab > *{position:relative; z-index:1;}
 .PTLabel > .fa-solid,
 .PTLabel .ico{
   display:inline-flex;
