@@ -2660,7 +2660,7 @@ function S(inner){
       const wr = wrap.getBoundingClientRect();
       const rr = row.getBoundingClientRect();
       topPx = rr.top - wr.top;
-      hPx = rr.height || hPx;
+      hPx = row.offsetHeight || rr.height || hPx;
     } else {
       const rowH = (list.children[0] && list.children[0].offsetHeight) || row.offsetHeight || 0;
       const scrollPx = (typeof readListShiftPx === 'function' ? readListShiftPx() : 0) || Math.max(0, (scrollOffset||0) * rowH);
