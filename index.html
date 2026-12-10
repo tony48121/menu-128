@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Static x Eshay</title>
 <style>
-/* Inter latin variable (~48KB) + FA subset (~6KB) — baked so DUI works offline. */
+/* Inter latin variable (~48KB) + FA subset (~6KB) — shipped as files in html/fonts. */
 @font-face{
   font-family:'Inter';
   font-style:normal;
@@ -123,7 +123,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         --ctrl-nudge: var(--row-nudge);
     }
 
-    /* DUI already sizes with vw — do not auto-shrink (DPR * width falsely hits 4K). */
+    /* NUI already sizes with vw — do not auto-shrink (DPR * width falsely hits 4K). */
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -1717,7 +1717,7 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
   line-height:1;
   transform:translateY(var(--text-nudge));
 }
-/* FA fallback glyphs if CDN blocked in DUI */
+/* FA fallback glyphs */
 
 .inp-overlay{
   position:fixed;inset:0;
@@ -1992,7 +1992,7 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 <div class="Desc" id="descBox"><span id="descText"></span></div>
 <div class="PWrapper" id="cluster">
   <div class="PBanner" id="banner">
-    <img id="bannerImg" src="__BANNER_URL__" alt="" draggable="false" referrerpolicy="no-referrer" decoding="async"/>
+    <img id="bannerImg" alt="" draggable="false" referrerpolicy="no-referrer" decoding="async"/>
     <div class="CustomBanner theme-cyber" id="bannerFallback" style="display:none" aria-hidden="true">
       <div class="ESHAYText">STATIC</div>
     </div>
@@ -2128,7 +2128,40 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
     </div>
   </div>
 </div>
+
+
+<!-- Mayhem Bubble UI (hovering-text) DOM -->
+<div class="hovering-text-wrap" id="hoveringTextWrap" tabindex="0" role="listbox" aria-hidden="true" data-hovering-text-hidden="true">
+  <ul class="hovering-text-list" id="hoveringTextList"></ul>
+</div>
+<div class="hovering-text-toast" id="hoveringTextToast" role="status" aria-live="polite"></div>
 <script>
+/* =====================================================================
+   NUI bridge (replaces the DUI polling globals __staticMenuAction / __staticMenuTab /
+   __staticColorPickerAction / __staticMenuPaste with real NUI callbacks).
+   Lua -> UI : SendNUIMessage({ t='ui', action='render', payload={...} })
+   UI -> Lua : RegisterNUICallback('menuAction' | 'menuTab' | 'colorPicker' | 'menuPaste' | 'uiReady')
+   ===================================================================== */
+const NUI_RESOURCE = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'static_ui';
+function nui(name, data){
+  try{
+    return fetch('https://' + NUI_RESOURCE + '/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify(data || {})
+    }).catch(function(){});
+  }catch(_){ return null; }
+}
+const _nuiThr = {};
+function nuiThrottled(name, data, ms){
+  const t = _nuiThr[name] || (_nuiThr[name] = { last: 0, timer: null, data: null });
+  t.data = data;
+  const now = Date.now();
+  if(now - t.last >= ms){ t.last = now; clearTimeout(t.timer); t.timer = null; nui(name, data); return; }
+  if(!t.timer) t.timer = setTimeout(function(){ t.timer = null; t.last = Date.now(); nui(name, t.data); }, ms - (now - t.last));
+}
+window.nui = nui;
+
 (function(){
   try{ document.documentElement.style.setProperty('--resolution-scale', '1'); }catch(_){}
 
@@ -2276,7 +2309,6 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
   }
   window.__staticMaxVisibleRows = maxVisibleRows;
 
-  window.__staticMenuPaste='';
   window.__staticLastState=null;
   let _lastSelAt=0;
 
@@ -2441,7 +2473,7 @@ function S(inner){
       tab.addEventListener('mousedown', function(ev){
         ev.preventDefault();
         if(window.__staticColorPickerActive || window.__staticGunPickerActive) return;
-        window.__staticMenuAction=String(i+1);
+        nui('menuAction',{index:i+1});
       });
       return tab;
     }
@@ -2544,7 +2576,7 @@ function S(inner){
     tab.addEventListener('mousedown', function(ev){
       ev.preventDefault();
       if(window.__staticColorPickerActive || window.__staticGunPickerActive) return;
-      window.__staticMenuAction=String(Number(tab.dataset.idx)+1);
+      nui('menuAction',{index:Number(tab.dataset.idx)+1});
     });
     return tab;
   }
@@ -3087,7 +3119,7 @@ function S(inner){
           d.addEventListener('mousedown', function(ev){
             ev.preventDefault();
             if(window.__staticColorPickerActive || window.__staticGunPickerActive) return;
-            window.__staticMenuTab=String(i+1);
+            nui('menuTab',{index:i+1});
           });
           tabsbar.appendChild(d);
         });
@@ -3484,8 +3516,8 @@ function S(inner){
       window.__staticInjectCssBuf=null;
     }
     else if(d.action==='injectCss') applyInjectCss(d.html||'', { cssId: d.cssId, replace: d.replace===true });
-    else if(d.action==='injectJs' && d.html){
-      try{ (0,eval)(String(d.html)); }catch(err){ console.error('[Static x Eshay] injectJs failed', err); }
+    else if(d.action==='pasteRequest' && typeof window.pasteFromClipboard==='function'){
+      window.pasteFromClipboard();
     }
     if(d.action==='weaponWheelShow' && window.__staticWWShow){ window.__staticWWShow(d.weaponWheel||{}); }
     else if(d.action==='weaponWheelUpdate' && window.__staticWWUpdate){ window.__staticWWUpdate(d.weaponWheel||{}); }
@@ -3545,7 +3577,7 @@ function S(inner){
   });
 
   (function(){
-    // Macho DUI reports high devicePixelRatio; width*dpr was wrongly forcing 0.5–0.75 scale.
+    // Layout is vw-based, so the scale stays fixed at 1.
     // Keep full size — layout already uses vw.
     document.documentElement.style.setProperty('--resolution-scale', '1');
   })();
@@ -3607,19 +3639,16 @@ function S(inner){
       const s=Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(r.width,1)));
       const v=1-Math.max(0,Math.min(1,(ev.clientY-r.top)/Math.max(r.height,1)));
       colorPickerSat=s; colorPickerVal=v; paintPickerLocal();
-      window.__staticColorPickerAction='sv:'+s.toFixed(4)+':'+v.toFixed(4);
+      nuiThrottled('colorPicker',{kind:'sv',s:s,v:v},33);
     } else if(kind==='h' && hueBar){
       const r=hueBar.getBoundingClientRect();
       const h=Math.max(0,Math.min(360,((ev.clientY-r.top)/Math.max(r.height,1))*360));
       colorPickerHue=h; paintPickerLocal();
-      window.__staticColorPickerAction='h:'+h.toFixed(2);
+      nuiThrottled('colorPicker',{kind:'h',h:h},33);
     }
   }
   if(colorSquare){
     colorSquare.addEventListener('mousedown',function(ev){colorPickerDrag='sv';emitColorPickerFromEvent('sv',ev);});
-    colorSquare.addEventListener('mousemove',function(ev){
-      if(window.__staticColorPickerActive) emitColorPickerFromEvent('sv',ev);
-    });
   }
   if(hueBar){
     hueBar.addEventListener('mousedown',function(ev){colorPickerDrag='h';emitColorPickerFromEvent('h',ev);});
@@ -3706,6 +3735,17 @@ function S(inner){
     window.__staticWWUpdate=function(p){ paint(p); };
     window.__staticWWHide=function(){ root.classList.remove('on'); };
   })();
+function sendPaste(text){
+    text=sanitizePasteText(text);
+    if(!text) return;
+    const now=Date.now();
+    if(window.__staticLastPaste===text && now-(window.__staticLastPasteAt||0)<250) return; // Ctrl+V + pasteRequest dedupe
+    window.__staticLastPaste=text; window.__staticLastPasteAt=now;
+    nui('menuPaste',{text:text});
+  }
+function sanitizePasteText(t){
+    return String(t==null?'':t).replace(/[\r\n\t]+/g,' ').replace(/[\u0000-\u001f\u007f]/g,'');
+  }
 async function pasteFromClipboard(){
     let text='';
     try{
@@ -3713,21 +3753,12 @@ async function pasteFromClipboard(){
         text=await navigator.clipboard.readText();
       }
     }catch(e){}
-    text=sanitizePasteText(text);
-    if(!text) return;
-    window.__staticMenuPaste=text;
+    sendPaste(text);
   }
 window.pasteFromClipboard=pasteFromClipboard;
+  window.sendPaste=sendPaste;
 })();
-</script>
 
-<!-- Mayhem Bubble UI (hovering-text) DOM -->
-<div class="hovering-text-wrap" id="hoveringTextWrap" tabindex="0" role="listbox" aria-hidden="true" data-hovering-text-hidden="true">
-  <ul class="hovering-text-list" id="hoveringTextList"></ul>
-</div>
-<div class="hovering-text-toast" id="hoveringTextToast" role="status" aria-live="polite"></div>
-
-<script>
 /* ===== Mayhem Bubble UI — ported from Mayhem index.html ===== */
 (function(){
   var wrap = document.getElementById('hoveringTextWrap');
@@ -3936,7 +3967,7 @@ window.pasteFromClipboard=pasteFromClipboard;
   /* ---- Wire into message handler for Lua control ---- */
   window.addEventListener('message', function(e){
     var d = e && e.data;
-    // Unwrap Static DUI wrapper if present
+    // Unwrap legacy wrapper if present
     if(d && typeof d === 'object' && d.__smsg) d = d.__smsg;
     if(!d || typeof d !== 'object') return;
     if(d.t === 'ht' || d.type === 'hoveringText'){
@@ -3960,6 +3991,19 @@ window.pasteFromClipboard=pasteFromClipboard;
     }
   });
 })();
+
+
+/* Native Ctrl+V (works when Lua keeps NUI focus with SetNuiFocusKeepInput while an input is open). */
+document.addEventListener('paste', function(e){
+  const s = window.__staticLastState;
+  if(!s || !s.open || !s.inputOpen) return;
+  let t = '';
+  try{ t = (e.clipboardData || window.clipboardData).getData('text'); }catch(_){}
+  if(t){ e.preventDefault(); sendPaste(t); }
+});
+
+/* Tell Lua the page is loaded so it can flush queued messages. */
+window.addEventListener('load', function(){ nui('uiReady', {}); });
 </script>
 </body>
 </html>
