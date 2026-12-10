@@ -2644,7 +2644,8 @@ function S(inner){
   function updateHighlight(idx, scrollOffset){
     if(!selOverlay || !list) return;
     const row = findRowEl(idx) || list.children[idx];
-    if(!row){
+    const isLabel = !!(row && (row.classList.contains('is-header') || row.classList.contains('is-section') || row.querySelector('.Divider')));
+    if(!row || isLabel){
       selOverlay.style.opacity='0';
       return;
     }
@@ -2683,10 +2684,7 @@ function S(inner){
     selOverlay.style.border = '0.04vw solid rgba('+color+', 0.95)';
     selOverlay.style.borderRadius = '.3083vw';
     selOverlay.style.boxShadow = '0vw 0vw .18vw .02vw rgba('+color+',0.85)';
-    const fastNav = cluster && cluster.classList.contains('fast-nav');
-    selOverlay.style.transition = fastNav
-      ? 'top .12s cubic-bezier(.22,1,.36,1), height .12s cubic-bezier(.22,1,.36,1)'
-      : 'top 0.25s ease-out';
+    selOverlay.style.transition = 'none';
   }
   window.__staticUpdateHighlight = updateHighlight;
   window.__staticUpdateScrollBar = updateScrollBar;
