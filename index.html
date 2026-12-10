@@ -2643,7 +2643,7 @@ function S(inner){
 
   function updateHighlight(idx, scrollOffset){
     if(!selOverlay || !list) return;
-    const row = findRowEl(idx) || list.children[idx];
+    const row = findRowEl(idx);
     const isLabel = !!(row && (row.classList.contains('is-header') || row.classList.contains('is-section') || row.querySelector('.Divider')));
     if(!row || isLabel){
       selOverlay.style.opacity='0';
@@ -3208,9 +3208,9 @@ function S(inner){
     setSliderLabel(idx, true);
   }
 
-  function paintVisibleRows(rows, idx, maxVis, forceRebuild){
+  function paintVisibleRows(rows, idx, maxVis, forceRebuild, isMain){
     const total = rows.length;
-    const scrollOffset = calcScrollOffset(idx, total, maxVis, false);
+    const scrollOffset = calcScrollOffset(idx, total, maxVis, !!isMain);
     const useVirt = total > VIRT_THRESHOLD;
     const head = rows[0] ? String(rows[0].label||'') : '';
     const mid = rows[Math.floor(total/2)] ? String(rows[Math.floor(total/2)].label||'') : '';
@@ -3430,7 +3430,7 @@ function S(inner){
         const listId = String(s.mode||'')+'|'+String(s.section||'')+'|'+String(s.tabIndex||0)+'|'+String(s.searchQuery||'')+'|'+rows.length;
         const forceRebuild = (window.__staticListId !== listId);
         window.__staticListId = listId;
-        scrollOffset = paintVisibleRows(rows, idx, maxVis, forceRebuild);
+        scrollOffset = paintVisibleRows(rows, idx, maxVis, forceRebuild, isMain);
       }
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
