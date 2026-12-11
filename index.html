@@ -555,30 +555,37 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         width: 2.2vw; height: .9vw;
         margin: 0;
         justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.08);
+        background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
+        border: .035vw solid rgba(255,255,255,0.1);
         border-radius: 999vw;
-        transition: background .2s ease, box-shadow .2s ease;
+        box-shadow: inset 0 .05vw .12vw rgba(0,0,0,0.45), 0 .02vw .04vw rgba(255,255,255,0.04);
+        transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
         cursor: pointer;
         transform: translateY(var(--ctrl-nudge));
     }
 
+    .PWrapper .PTabs .PTab .TOptions .Checkbox:hover {
+        border-color: rgba(255,255,255,0.18);
+    }
+
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked {
-        background: rgba(var(--menu-color), 0.8);
-        box-shadow: 0 0 .35vw rgba(var(--menu-color),0.25);
+        background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(var(--menu-color),0) 60%), rgba(var(--menu-color), 0.85);
+        border-color: rgba(var(--menu-color), 0.95);
+        box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: 1.4vw; }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
         /* Same fix as the main .Checkbox: knob matched to the .9vw track, not 1.70vw
-           which overflowed top and bottom of the pill. */
+           which overflowed top and bottom of the pill, plus the same polish pass. */
         position: absolute; display: flex;
         left: .1vw;
         width: .7vw; height: .7vw;
-        background: #f0f0f0;
+        background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
-        box-shadow: 0 .04vw .08vw rgba(0,0,0,0.5);
-        transition: left .2s cubic-bezier(.34,1.56,.64,1);
+        box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
+        transition: left .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
     }
 
     .PWrapper .PTabs .PTab .Checkbox {
@@ -587,15 +594,22 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(calc(-50% + .06vw));
         width: 2.2vw; height: .9vw;
         justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.08);
+        background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
+        border: .035vw solid rgba(255,255,255,0.1);
         border-radius: 999vw;
-        transition: background .2s ease, box-shadow .2s ease;
+        box-shadow: inset 0 .05vw .12vw rgba(0,0,0,0.45), 0 .02vw .04vw rgba(255,255,255,0.04);
+        transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
         cursor: pointer;
     }
 
+    .PWrapper .PTabs .PTab .Checkbox:hover {
+        border-color: rgba(255,255,255,0.18);
+    }
+
     .PWrapper .PTabs .PTab .Checkbox.Checked {
-        background: rgba(var(--menu-color), 0.8);
-        box-shadow: 0 0 .35vw rgba(var(--menu-color),0.25);
+        background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(var(--menu-color),0) 60%), rgba(var(--menu-color), 0.85);
+        border-color: rgba(var(--menu-color), 0.95);
+        box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
     .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: 1.4vw; }
@@ -603,14 +617,19 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     .PWrapper .PTabs .PTab .Checkbox .Inside {
         /* Knob sized to the .9vw track (height minus .1vw padding top/bottom), not
            1.70vw -- that was taller than the whole track, so it poked out above and
-           below the pill instead of sitting inside it like a normal toggle. */
+           below the pill instead of sitting inside it like a normal toggle. A faint
+           radial highlight + layered shadow gives it some roundness instead of a flat disc. */
         position: absolute; display: flex;
         left: .1vw;
         width: .7vw; height: .7vw;
-        background: #f0f0f0;
+        background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
-        box-shadow: 0 .04vw .08vw rgba(0,0,0,0.5);
-        transition: left .2s cubic-bezier(.34,1.56,.64,1);
+        box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
+        transition: left .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+    }
+
+    .PWrapper .PTabs .PTab .Checkbox:active .Inside {
+        width: .82vw;
     }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
