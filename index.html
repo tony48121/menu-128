@@ -579,8 +579,10 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         border-color: rgba(0,0,0,0.35);
     }
 
-    /* Track inner width (2.2vw - .06vw*2 padding) minus knob width (.78vw) = 1.3vw of travel. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
+    /* Content-box width (2.2vw track - .035vw*2 border - .06vw*2 padding = 2.01vw) minus
+       knob width (.78vw) = 1.23vw of travel -- forgetting the border here is what pushed
+       the knob past the track's right edge instead of landing flush with an even margin. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.23vw); }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
         /* Flat, almost edge-to-edge knob like a native switch -- its .78vw height fills the
@@ -615,7 +617,9 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         border-color: rgba(0,0,0,0.35);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
+    /* Same corrected 1.23vw travel as the TOptions variant above (content-box width 2.01vw
+       minus the .78vw knob) -- 1.3vw was overshooting the track's right edge. */
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.23vw); }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
         /* Same flat, flex-centred knob as the TOptions variant above. */
@@ -627,7 +631,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transition: transform .2s cubic-bezier(.34,1.56,.64,1);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.16vw) scaleX(1.2); }
+    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.15vw) scaleX(1.2); }
     .PWrapper .PTabs .PTab .Checkbox:not(.Checked):active .Inside { transform: scaleX(1.2); }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
