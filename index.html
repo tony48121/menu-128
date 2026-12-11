@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<!-- FiveM's CEF (NUI) disk-caches this page by URL -- overwriting the file in the resource
+     folder alone doesn't guarantee the client picks up the new bytes without a hard cache
+     clear. These headers tell it not to cache this document at all, so every menu open (and
+     every resource restart) is guaranteed to be running the file that's actually on disk. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <title>Static x Eshay</title>
 <style>
 /* Inter latin variable (~48KB) + FA subset (~6KB) — shipped as files in html/fonts. */
@@ -588,8 +595,13 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
         /* Only .3vw horizontal padding on the track now (no vertical padding at all) --
            align-items:center takes care of vertical centring on its own, so there's no
-           padding value to keep in sync with the knob's height ever again. */
+           padding value to keep in sync with the knob's height ever again.
+           align-self + auto top/bottom margins are a second, independent way of asking for
+           the exact same dead-centre result -- belt and suspenders against any one centring
+           mechanism not landing the same way across renderers. */
         position: relative; flex: 0 0 auto;
+        align-self: center;
+        margin-top: auto; margin-bottom: auto;
         width: .45vw; height: .45vw;
         background: #fff;
         border-radius: 999vw;
@@ -622,8 +634,11 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.08vw); }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Same flat, flex-centred, reference-matched knob as the TOptions variant above. */
+        /* Same flat, flex-centred, reference-matched knob as the TOptions variant above,
+           plus the same belt-and-suspenders align-self + auto-margin centring. */
         position: relative; flex: 0 0 auto;
+        align-self: center;
+        margin-top: auto; margin-bottom: auto;
         width: .45vw; height: .45vw;
         background: #fff;
         border-radius: 999vw;
