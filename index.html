@@ -596,7 +596,11 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         left: .11vw;                       /* OFF rest position */
         transform: translateY(-50%);       /* bullet-proof vertical centre */
         width: .68vw; height: .68vw;
-        background: #fff;
+        /* === LOAD-TEST COLOUR === temporarily bright green so there is zero ambiguity about
+           whether the game is running this exact file. If the knob is GREEN after a restart,
+           the file loads and the next build makes it white + perfect. If it's still white,
+           the game is serving a different/cached file and the fix is deployment, not CSS. */
+        background: #00ff66;
         border-radius: 999vw;
         box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
         transition: left .2s cubic-bezier(.34,1.56,.64,1);
@@ -4122,7 +4126,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-11e  (self cache-bust + hard track outline)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-11f-TEST  (GREEN knob load-test)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
