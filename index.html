@@ -550,10 +550,12 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
 
     /* Rebuilt on padding + flex instead of hand-placed `left` offsets on an absolutely
-       positioned knob -- that's what kept drifting off-centre every pass. Track height
-       minus top/bottom padding now equals the knob's own height exactly, so flex
-       centring makes it geometrically impossible for the knob to sit high, low, or
-       poke past an edge, whatever the track's width ends up being. */
+       positioned knob -- that's what kept drifting off-centre every pass. align-items:center
+       centres the knob vertically regardless of padding, so it's geometrically impossible
+       for it to sit high, low, or poke past an edge.
+       Knob-to-track proportions measured directly off Sam's reference screenshots (pixel
+       bounding boxes): knob height came out to ~50% of track height, not ~87% like the
+       previous pass -- .45vw knob in a .9vw track, not .78vw. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox {
         /* Solid background + its own border, not translucent white -- a see-through track
            tinted whatever colour sits behind it (the active row's own blue highlight, most of
@@ -564,7 +566,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         width: 2.2vw; height: .9vw;
         margin: 0;
         box-sizing: border-box;
-        padding: .06vw;
+        padding: 0 .3vw;
         justify-content: flex-start; align-items: center;
         background: #23262d;
         border: .035vw solid rgba(0,0,0,0.5);
@@ -579,17 +581,16 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         border-color: rgba(0,0,0,0.35);
     }
 
-    /* Content-box width (2.2vw track - .035vw*2 border - .06vw*2 padding = 2.01vw) minus
-       knob width (.78vw) = 1.23vw of travel -- forgetting the border here is what pushed
-       the knob past the track's right edge instead of landing flush with an even margin. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.23vw); }
+    /* Content-box width (2.2vw track - .035vw*2 border - .3vw*2 padding = 1.53vw) minus
+       knob width (.45vw) = 1.08vw of travel. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.08vw); }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
-        /* Flat, almost edge-to-edge knob like a native switch -- its .78vw height fills the
-           track's .9vw height minus the .06vw padding on each side exactly, so align-items:center
-           on the track can only ever place it dead-centre vertically, never high/low/clipped. */
+        /* Only .3vw horizontal padding on the track now (no vertical padding at all) --
+           align-items:center takes care of vertical centring on its own, so there's no
+           padding value to keep in sync with the knob's height ever again. */
         position: relative; flex: 0 0 auto;
-        width: .78vw; height: .78vw;
+        width: .45vw; height: .45vw;
         background: #fff;
         border-radius: 999vw;
         box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
@@ -603,7 +604,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(calc(-50% + .06vw));
         width: 2.2vw; height: .9vw;
         box-sizing: border-box;
-        padding: .06vw;
+        padding: 0 .3vw;
         justify-content: flex-start; align-items: center;
         background: #23262d;
         border: .035vw solid rgba(0,0,0,0.5);
@@ -617,21 +618,20 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         border-color: rgba(0,0,0,0.35);
     }
 
-    /* Same corrected 1.23vw travel as the TOptions variant above (content-box width 2.01vw
-       minus the .78vw knob) -- 1.3vw was overshooting the track's right edge. */
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.23vw); }
+    /* Same corrected 1.08vw travel as the TOptions variant above. */
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.08vw); }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Same flat, flex-centred knob as the TOptions variant above. */
+        /* Same flat, flex-centred, reference-matched knob as the TOptions variant above. */
         position: relative; flex: 0 0 auto;
-        width: .78vw; height: .78vw;
+        width: .45vw; height: .45vw;
         background: #fff;
         border-radius: 999vw;
         box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
         transition: transform .2s cubic-bezier(.34,1.56,.64,1);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.15vw) scaleX(1.2); }
+    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.035vw) scaleX(1.2); }
     .PWrapper .PTabs .PTab .Checkbox:not(.Checked):active .Inside { transform: scaleX(1.2); }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
