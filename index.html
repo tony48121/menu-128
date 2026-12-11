@@ -555,6 +555,10 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
        centring makes it geometrically impossible for the knob to sit high, low, or
        poke past an edge, whatever the track's width ends up being. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox {
+        /* Solid background + its own border, not translucent white -- a see-through track
+           tinted whatever colour sits behind it (the active row's own blue highlight, most of
+           all) is what made the switch look like two mismatched blue shapes stacked on a
+           selected row instead of one clean control. */
         position: relative; display: flex;
         flex: 0 0 2.2vw;
         width: 2.2vw; height: .9vw;
@@ -562,15 +566,17 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-sizing: border-box;
         padding: .06vw;
         justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.12);
+        background: #23262d;
+        border: .035vw solid rgba(0,0,0,0.5);
         border-radius: 999vw;
-        transition: background .2s ease;
+        transition: background .2s ease, border-color .2s ease;
         cursor: pointer;
         transform: translateY(var(--ctrl-nudge));
     }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked {
         background: rgb(var(--menu-color));
+        border-color: rgba(0,0,0,0.35);
     }
 
     /* Track inner width (2.2vw - .06vw*2 padding) minus knob width (.78vw) = 1.3vw of travel. */
@@ -589,6 +595,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
 
     .PWrapper .PTabs .PTab .Checkbox {
+        /* Same solid-background fix as the TOptions variant above. */
         position: absolute; display: flex; right: .65vw;
         top: 50%;
         transform: translateY(calc(-50% + .06vw));
@@ -596,14 +603,16 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-sizing: border-box;
         padding: .06vw;
         justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.12);
+        background: #23262d;
+        border: .035vw solid rgba(0,0,0,0.5);
         border-radius: 999vw;
-        transition: background .2s ease;
+        transition: background .2s ease, border-color .2s ease;
         cursor: pointer;
     }
 
     .PWrapper .PTabs .PTab .Checkbox.Checked {
         background: rgb(var(--menu-color));
+        border-color: rgba(0,0,0,0.35);
     }
 
     .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
