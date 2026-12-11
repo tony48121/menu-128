@@ -4124,6 +4124,12 @@ document.addEventListener('paste', function(e){
 /* Tell Lua the page is loaded so it can flush queued messages. */
 window.addEventListener('load', function(){ nui('uiReady', {}); });
 
+/* Build stamp -- prints to the FiveM F8/CEF console on every page load. If Sam opens the
+   menu and does NOT see this line, the client is running a cached old copy and no CSS change
+   will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
+   problem apart from a real styling bug. Bump the date tag whenever the file changes. */
+console.log('%c[StaticUI] build 2026-12-11c  (toggle knob centred: align-items+align-self+auto-margins)', 'color:#1689d4;font-weight:700');
+
 </script>
 </body>
 </html>
