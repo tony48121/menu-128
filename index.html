@@ -571,15 +571,21 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-sizing: border-box;
         width: 2.2vw; height: .9vw;
         border-radius: 999vw;
-        background: #2a2e37;
-        box-shadow: inset 0 0 0 .03vw rgba(0,0,0,0.55), inset 0 .05vw .1vw rgba(0,0,0,0.4);
+        background: #1b1e25;
+        /* Hard dark outline ring (.05vw) so the pill edge is always defined, even when an ON
+           switch sits on a selected row whose highlight is the same menu-blue as the track --
+           without it the blue track melts into the blue row and you only see a floating knob. */
+        box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.75), inset 0 .06vw .12vw rgba(0,0,0,0.5);
         transition: background .2s ease, box-shadow .2s ease;
         cursor: pointer;
     }
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked,
     .PWrapper .PTabs .PTab .Checkbox.Checked {
+        /* Deliberately brighter/more saturated than the row highlight (which is menu-colour at
+           0.55 alpha) so the ON track reads as its own object, plus the same dark outline ring
+           and a soft outer glow to lift it off any background. */
         background: rgb(var(--menu-color));
-        box-shadow: inset 0 0 0 .03vw rgba(0,0,0,0.35), 0 0 .4vw .02vw rgba(var(--menu-color),0.5);
+        box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .45vw .03vw rgba(var(--menu-color),0.6);
     }
 
     /* ---- shared knob ---- */
@@ -2170,6 +2176,24 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 </div>
 <div class="hovering-text-toast" id="hoveringTextToast" role="status" aria-live="polite"></div>
 <script>
+/* =====================================================================
+   SELF CACHE-BUST -- runs before anything else. FiveM's CEF disk-caches this page by URL,
+   so overwriting the file in the resource folder doesn't guarantee the client loads the new
+   bytes. This forces it: on the very first load (URL has no ?v=), we immediately replace the
+   location with a one-time unique query string, which CEF treats as a brand-new URL it can't
+   have cached, and reload. The guard means it happens exactly ONCE per page open (the reload
+   lands with ?v= present and skips), so no loop. GetParentResourceName / NUI callbacks keep
+   working after the reload because they're injected per-frame by the game, not per-URL.
+   This removes the need to touch fxmanifest.lua at all. */
+(function(){
+  try {
+    if (location.search.indexOf('v=') === -1) {
+      var sep = location.search ? '&' : '?';
+      location.replace(location.pathname + location.search + sep + 'v=' + Date.now());
+    }
+  } catch (_) {}
+})();
+
 /* =====================================================================
    NUI bridge (replaces the DUI polling globals __staticMenuAction / __staticMenuTab /
    __staticColorPickerAction / __staticMenuPaste with real NUI callbacks).
@@ -4098,7 +4122,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-11d  (toggle rebuilt: absolute translateY(-50%) centre, fat knob)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-11e  (self cache-bust + hard track outline)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
