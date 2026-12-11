@@ -567,12 +567,14 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: 0 0 .35vw rgba(var(--menu-color),0.25);
     }
 
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: .45vw; }
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: 1.4vw; }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
+        /* Same fix as the main .Checkbox: knob matched to the .9vw track, not 1.70vw
+           which overflowed top and bottom of the pill. */
         position: absolute; display: flex;
-        left: .05vw;
-        width: 1.70vw; height: 1.70vw;
+        left: .1vw;
+        width: .7vw; height: .7vw;
         background: #f0f0f0;
         border-radius: 999vw;
         box-shadow: 0 .04vw .08vw rgba(0,0,0,0.5);
@@ -596,12 +598,15 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: 0 0 .35vw rgba(var(--menu-color),0.25);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: .45vw; }
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: 1.4vw; }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
+        /* Knob sized to the .9vw track (height minus .1vw padding top/bottom), not
+           1.70vw -- that was taller than the whole track, so it poked out above and
+           below the pill instead of sitting inside it like a normal toggle. */
         position: absolute; display: flex;
-        left: .05vw;
-        width: 1.70vw; height: 1.70vw;
+        left: .1vw;
+        width: .7vw; height: .7vw;
         background: #f0f0f0;
         border-radius: 999vw;
         box-shadow: 0 .04vw .08vw rgba(0,0,0,0.5);
