@@ -556,98 +556,68 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(var(--row-nudge));
     }
 
-    /* Rebuilt on padding + flex instead of hand-placed `left` offsets on an absolutely
-       positioned knob -- that's what kept drifting off-centre every pass. align-items:center
-       centres the knob vertically regardless of padding, so it's geometrically impossible
-       for it to sit high, low, or poke past an edge.
-       Knob-to-track proportions measured directly off Sam's reference screenshots (pixel
-       bounding boxes): knob height came out to ~50% of track height, not ~87% like the
-       previous pass -- .45vw knob in a .9vw track, not .78vw. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox {
-        /* Solid background + its own border, not translucent white -- a see-through track
-           tinted whatever colour sits behind it (the active row's own blue highlight, most of
-           all) is what made the switch look like two mismatched blue shapes stacked on a
-           selected row instead of one clean control. */
-        position: relative; display: flex;
-        flex: 0 0 2.2vw;
-        width: 2.2vw; height: .9vw;
-        margin: 0;
-        box-sizing: border-box;
-        padding: 0 .3vw;
-        justify-content: flex-start; align-items: center;
-        background: #23262d;
-        border: .035vw solid rgba(0,0,0,0.5);
-        border-radius: 999vw;
-        transition: background .2s ease, border-color .2s ease;
-        cursor: pointer;
-        transform: translateY(var(--ctrl-nudge));
-    }
+    /* Switch v-final. Vertical centring of the knob is done with the ONE method no engine
+       can get wrong: the knob is position:absolute, top:50%, translateY(-50%). That maths
+       to dead-centre off the track's own height alone -- no flex, no padding, no auto
+       margins, nothing that an old CEF build (FiveM ships Chrome ~103) could interpret a
+       hair differently. Horizontal slide is an explicit `left` with no border/padding in
+       the way, so the two end positions are exact and symmetric.
+       Knob is bigger now -- .68vw in a .9vw track (~75%) -- so it reads as a proper fat
+       switch nub, not a thin dot lost in a long pill. */
 
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked {
-        background: rgb(var(--menu-color));
-        border-color: rgba(0,0,0,0.35);
-    }
-
-    /* Content-box width (2.2vw track - .035vw*2 border - .3vw*2 padding = 1.53vw) minus
-       knob width (.45vw) = 1.08vw of travel. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.08vw); }
-
-    .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
-        /* Only .3vw horizontal padding on the track now (no vertical padding at all) --
-           align-items:center takes care of vertical centring on its own, so there's no
-           padding value to keep in sync with the knob's height ever again.
-           align-self + auto top/bottom margins are a second, independent way of asking for
-           the exact same dead-centre result -- belt and suspenders against any one centring
-           mechanism not landing the same way across renderers. */
-        position: relative; flex: 0 0 auto;
-        align-self: center;
-        margin-top: auto; margin-bottom: auto;
-        width: .45vw; height: .45vw;
-        background: #fff;
-        border-radius: 999vw;
-        box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
-        transition: transform .2s cubic-bezier(.34,1.56,.64,1);
-    }
-
+    /* ---- shared track ---- */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox,
     .PWrapper .PTabs .PTab .Checkbox {
-        /* Same solid-background fix as the TOptions variant above. */
-        position: absolute; display: flex; right: .65vw;
-        top: 50%;
-        transform: translateY(calc(-50% + .06vw));
-        width: 2.2vw; height: .9vw;
         box-sizing: border-box;
-        padding: 0 .3vw;
-        justify-content: flex-start; align-items: center;
-        background: #23262d;
-        border: .035vw solid rgba(0,0,0,0.5);
+        width: 2.2vw; height: .9vw;
         border-radius: 999vw;
-        transition: background .2s ease, border-color .2s ease;
+        background: #2a2e37;
+        box-shadow: inset 0 0 0 .03vw rgba(0,0,0,0.55), inset 0 .05vw .1vw rgba(0,0,0,0.4);
+        transition: background .2s ease, box-shadow .2s ease;
         cursor: pointer;
     }
-
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked,
     .PWrapper .PTabs .PTab .Checkbox.Checked {
         background: rgb(var(--menu-color));
-        border-color: rgba(0,0,0,0.35);
+        box-shadow: inset 0 0 0 .03vw rgba(0,0,0,0.35), 0 0 .4vw .02vw rgba(var(--menu-color),0.5);
     }
 
-    /* Same corrected 1.08vw travel as the TOptions variant above. */
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.08vw); }
-
+    /* ---- shared knob ---- */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside,
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Same flat, flex-centred, reference-matched knob as the TOptions variant above,
-           plus the same belt-and-suspenders align-self + auto-margin centring. */
-        position: relative; flex: 0 0 auto;
-        align-self: center;
-        margin-top: auto; margin-bottom: auto;
-        width: .45vw; height: .45vw;
+        position: absolute;
+        top: 50%;
+        left: .11vw;                       /* OFF rest position */
+        transform: translateY(-50%);       /* bullet-proof vertical centre */
+        width: .68vw; height: .68vw;
         background: #fff;
         border-radius: 999vw;
-        box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
-        transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+        box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
+        transition: left .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    /* ON position: track inner width (2.2 - knob .68 - two .11vw gaps) = 1.3vw travel + .11 start = 1.41vw. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside,
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside {
+        left: 1.41vw;
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.035vw) scaleX(1.2); }
-    .PWrapper .PTabs .PTab .Checkbox:not(.Checked):active .Inside { transform: scaleX(1.2); }
+    /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox {
+        position: relative;
+        flex: 0 0 2.2vw;
+        margin: 0;
+        transform: translateY(var(--ctrl-nudge));
+    }
+    .PWrapper .PTabs .PTab .Checkbox {
+        position: absolute; right: .65vw;
+        top: 50%;
+        transform: translateY(calc(-50% + .06vw));
+    }
+
+    /* Press feedback: keep the translateY(-50%) centre, just squish the knob a touch. The
+       `left` is handled by the Checked/unchecked rules above, so these only touch transform. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox:active .Inside,
+    .PWrapper .PTabs .PTab .Checkbox:active .Inside { transform: translateY(-50%) scale(1.12); }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
         position: relative; display: flex;
@@ -4128,7 +4098,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-11c  (toggle knob centred: align-items+align-self+auto-margins)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-11d  (toggle rebuilt: absolute translateY(-50%) centre, fat knob)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
