@@ -574,14 +574,15 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: 1.4vw; }
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: 1.35vw; }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
         /* Same fix as the main .Checkbox: knob matched to the .9vw track, not 1.70vw
-           which overflowed top and bottom of the pill, plus the same polish pass. */
+           which overflowed top and bottom of the pill, plus the same polish pass.
+           .8vw fills the track edge-to-edge (just .05vw padding top/bottom). */
         position: absolute; display: flex;
-        left: .1vw;
-        width: .7vw; height: .7vw;
+        left: .05vw;
+        width: .8vw; height: .8vw;
         background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
         box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
@@ -612,16 +613,17 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: 1.4vw; }
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: 1.35vw; }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Knob sized to the .9vw track (height minus .1vw padding top/bottom), not
+        /* Knob sized to the .9vw track (height minus .05vw padding top/bottom), not
            1.70vw -- that was taller than the whole track, so it poked out above and
            below the pill instead of sitting inside it like a normal toggle. A faint
-           radial highlight + layered shadow gives it some roundness instead of a flat disc. */
+           radial highlight + layered shadow gives it some roundness instead of a flat disc.
+           .8vw fills the track edge-to-edge for a bigger, more solid-looking knob. */
         position: absolute; display: flex;
-        left: .1vw;
-        width: .7vw; height: .7vw;
+        left: .05vw;
+        width: .8vw; height: .8vw;
         background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
         box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
@@ -629,7 +631,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
 
     .PWrapper .PTabs .PTab .Checkbox:active .Inside {
-        width: .82vw;
+        width: .88vw;
     }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
