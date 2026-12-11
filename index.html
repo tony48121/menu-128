@@ -549,11 +549,18 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(var(--row-nudge));
     }
 
+    /* Rebuilt on padding + flex instead of hand-placed `left` offsets on an absolutely
+       positioned knob -- that's what kept drifting off-centre every pass. Track height
+       minus top/bottom padding now equals the knob's own height exactly, so flex
+       centring makes it geometrically impossible for the knob to sit high, low, or
+       poke past an edge, whatever the track's width ends up being. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox {
         position: relative; display: flex;
         flex: 0 0 2.2vw;
         width: 2.2vw; height: .9vw;
         margin: 0;
+        box-sizing: border-box;
+        padding: .1vw;
         justify-content: flex-start; align-items: center;
         background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
         border: .035vw solid rgba(255,255,255,0.1);
@@ -574,19 +581,19 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { left: 1.35vw; }
+    /* Track inner width (2.2vw - .1vw*2 padding) minus knob width (.7vw) = 1.3vw of travel. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
-        /* Same fix as the main .Checkbox: knob matched to the .9vw track, not 1.70vw
-           which overflowed top and bottom of the pill, plus the same polish pass.
-           .8vw fills the track edge-to-edge (just .05vw padding top/bottom). */
-        position: absolute; display: flex;
-        left: .05vw;
-        width: .8vw; height: .8vw;
+        /* In the flex flow now (no position:absolute, no manual `left`/`top`) -- its .7vw
+           height fills the track's .9vw height minus the .1vw padding on each side exactly,
+           so align-items:center on the track can only ever place it dead-centre vertically. */
+        position: relative; flex: 0 0 auto;
+        width: .7vw; height: .7vw;
         background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
         box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
-        transition: left .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+        transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
     }
 
     .PWrapper .PTabs .PTab .Checkbox {
@@ -594,6 +601,8 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         top: 50%;
         transform: translateY(calc(-50% + .06vw));
         width: 2.2vw; height: .9vw;
+        box-sizing: border-box;
+        padding: .1vw;
         justify-content: flex-start; align-items: center;
         background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
         border: .035vw solid rgba(255,255,255,0.1);
@@ -613,26 +622,21 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
     }
 
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { left: 1.35vw; }
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Knob sized to the .9vw track (height minus .05vw padding top/bottom), not
-           1.70vw -- that was taller than the whole track, so it poked out above and
-           below the pill instead of sitting inside it like a normal toggle. A faint
-           radial highlight + layered shadow gives it some roundness instead of a flat disc.
-           .8vw fills the track edge-to-edge for a bigger, more solid-looking knob. */
-        position: absolute; display: flex;
-        left: .05vw;
-        width: .8vw; height: .8vw;
+        /* Same flex-centred rebuild as the TOptions variant above -- height matches the
+           track's padded inner height exactly, so it can't ride high/low or clip an edge. */
+        position: relative; flex: 0 0 auto;
+        width: .7vw; height: .7vw;
         background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
         border-radius: 999vw;
         box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
-        transition: left .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+        transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
     }
 
-    .PWrapper .PTabs .PTab .Checkbox:active .Inside {
-        width: .88vw;
-    }
+    .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.16vw) scaleX(1.2); }
+    .PWrapper .PTabs .PTab .Checkbox:not(.Checked):active .Inside { transform: scaleX(1.2); }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
         position: relative; display: flex;
