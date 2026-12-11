@@ -2166,11 +2166,14 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
    UI -> Lua : RegisterNUICallback('menuAction' | 'menuTab' | 'colorPicker' | 'menuPaste' | 'uiReady')
    ===================================================================== */
 const NUI_RESOURCE = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'static_ui';
-// GetParentResourceName only exists inside a real FiveM NUI frame -- opening this file
-// straight in a browser (no game, no Lua) never has it, which is exactly when the demo
-// controller below (search DEMO_MODE) should drive the menu with fake data instead of
-// the normal fetch-to-Lua round trip.
-const DEMO_MODE = (typeof GetParentResourceName !== 'function');
+// GetParentResourceName is a native binding FiveM wires into the page -- it can still be
+// undefined for the first tick or two after the NUI frame starts loading, so checking only
+// `typeof GetParentResourceName` risks the demo controller flashing on in-game for a frame.
+// The host FiveM serves this page from (cfx-nui-<resource>, or the legacy nui-game-internal)
+// is baked into the URL before any script on the page runs at all, so it's checked first and
+// wins outright: DEMO_MODE can never read true inside a real NUI frame, injection timing or not.
+const IS_FIVEM_NUI_HOST = /^cfx-nui-/i.test(location.hostname) || location.hostname === 'nui-game-internal';
+const DEMO_MODE = !IS_FIVEM_NUI_HOST && (typeof GetParentResourceName !== 'function');
 function nui(name, data){
   if(DEMO_MODE){
     try{ if(window.__demoHandleNui) window.__demoHandleNui(name, data || {}); }catch(_){}
