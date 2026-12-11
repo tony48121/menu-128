@@ -1500,7 +1500,7 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 .PWrapper .PTabs .PTab.active:not(.is-header):not(.is-section)::after{
   content:"";
   position:absolute;
-  left:.11vw; right:.11vw; top:0; bottom:0;
+  left:.11vw; right:.11vw; top:.11vw; bottom:.11vw;
   background:rgba(var(--menu-color),0.55);
   border:.04vw solid rgba(var(--menu-color),0.95);
   border-radius:.3083vw;
@@ -2166,7 +2166,16 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
    UI -> Lua : RegisterNUICallback('menuAction' | 'menuTab' | 'colorPicker' | 'menuPaste' | 'uiReady')
    ===================================================================== */
 const NUI_RESOURCE = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'static_ui';
+// GetParentResourceName only exists inside a real FiveM NUI frame -- opening this file
+// straight in a browser (no game, no Lua) never has it, which is exactly when the demo
+// controller below (search DEMO_MODE) should drive the menu with fake data instead of
+// the normal fetch-to-Lua round trip.
+const DEMO_MODE = (typeof GetParentResourceName !== 'function');
 function nui(name, data){
+  if(DEMO_MODE){
+    try{ if(window.__demoHandleNui) window.__demoHandleNui(name, data || {}); }catch(_){}
+    return Promise.resolve();
+  }
   try{
     return fetch('https://' + NUI_RESOURCE + '/' + name, {
       method: 'POST',
@@ -4082,6 +4091,255 @@ document.addEventListener('paste', function(e){
 
 /* Tell Lua the page is loaded so it can flush queued messages. */
 window.addEventListener('load', function(){ nui('uiReady', {}); });
+
+/* =====================================================================
+   DEMO MODE -- fires only when this file is opened outside FiveM (no
+   GetParentResourceName -> DEMO_MODE true, see nui() above). Drives the
+   whole menu with fake data so the UI/CSS can be eyeballed and clicked
+   through in a plain browser, with no Lua on the other end at all.
+   ===================================================================== */
+(function(){
+  if(!DEMO_MODE) return;
+
+  const DEMO_SECTIONS = {
+    Online: { icon:'users', tabs:['Online','Safe','Vehicle','Risky'], rowsByTab: {
+      Online: [
+        {kind:'label', label:'PLAYERS'},
+        {id:'demo_p1', kind:'button', label:'xXShadowXx'},
+        {id:'demo_p2', kind:'button', label:'Tony481'},
+        {id:'demo_p3', kind:'button', label:'Vortex_'},
+      ],
+      Safe: [
+        {kind:'label', label:'SAFE'},
+        {id:'demo_godmode', kind:'toggle', label:'God Mode'},
+        {id:'demo_noclip', kind:'toggle', label:'No Clip'},
+        {id:'demo_invis', kind:'toggle', label:'Invisible'},
+      ],
+      Vehicle: [
+        {kind:'label', label:'VEHICLE'},
+        {id:'demo_carry', kind:'toggle', label:'Carry Vehicle'},
+        {id:'demo_carry_speed', kind:'slider', label:'Speed Carry Vehicle', sliderMin:1, sliderMax:20, sliderDefault:5, parent:'demo_carry'},
+      ],
+      Risky: [
+        {kind:'label', label:'RISKY'},
+        {id:'demo_kick', kind:'button', label:'Kick Player'},
+        {id:'demo_ban', kind:'button', label:'Ban Player'},
+      ],
+    }},
+    Self: { icon:'user', tabs:['Modifications'], rowsByTab: { Modifications: [
+      {kind:'label', label:'SELF'},
+      {id:'demo_freecam', kind:'toggle', label:'Freecam'},
+      {id:'demo_freecam_speed', kind:'slider', label:'Speed', sliderMin:1, sliderMax:20, sliderDefault:3, parent:'demo_freecam'},
+      {id:'demo_heal', kind:'button', label:'Heal'},
+    ]}},
+    Vehicle: { icon:'car', tabs:['Spawner','Mods','Tuning'], rowsByTab: {
+      Spawner: [{kind:'label', label:'SPAWNER'}, {id:'demo_spawn', kind:'button', label:'Spawn Vehicle'}],
+      Mods: [{kind:'label', label:'MODS'}, {id:'demo_maxmods', kind:'button', label:'Max Mods'}, {id:'demo_engine', kind:'toggle', label:'Force Engine On'}],
+      Tuning: [{kind:'label', label:'TUNING'}, {id:'demo_boost', kind:'slider', label:'Boost', sliderMin:0, sliderMax:10, sliderDefault:4}],
+    }},
+    Miscellaneous: { icon:'settings', tabs:['Misc','Freecam'], rowsByTab: {
+      Misc: [{kind:'label', label:'MISC'}, {id:'demo_weather', kind:'toggle', label:'Clear Weather'}, {id:'demo_tod', kind:'slider', label:'Time Of Day', sliderMin:0, sliderMax:23, sliderDefault:12}],
+      Freecam: [{kind:'label', label:'FREECAM'}, {id:'demo_freecam2', kind:'toggle', label:'Freecam'}],
+    }},
+  };
+  const DEMO_MAIN_ORDER = ['Online','Self','Vehicle','Miscellaneous'];
+  const DEMO_BYPASSES_ROWS = [
+    {kind:'label', label:'BYPASSES'},
+    {id:'demo_byp1', kind:'toggle', label:'Anti-Cheat Bypass A'},
+    {id:'demo_byp2', kind:'toggle', label:'Anti-Cheat Bypass B'},
+    {id:'demo_byp3', kind:'toggle', label:'Screenshot Block'},
+  ];
+
+  const demo = { mode:'main', mainTabIndex:1, section:null, tabIndex:1, activeIdx:0, toggles:{}, sliders:{}, lastRows:[] };
+
+  function demoCloneRow(r){ return Object.assign({}, r); }
+
+  function demoRowsFor(){
+    if(demo.mode==='main' && demo.mainTabIndex===2){
+      return DEMO_BYPASSES_ROWS.map(function(r){
+        const row=demoCloneRow(r);
+        if(row.kind==='toggle') row.on = !!demo.toggles[row.id];
+        return row;
+      });
+    }
+    if(demo.mode==='main'){
+      const out=[{kind:'label', label:'ESSENTIALS'}];
+      DEMO_MAIN_ORDER.forEach(function(name){
+        out.push({id:'demo_sec_'+name, kind:'category', label:name, icon:DEMO_SECTIONS[name].icon});
+      });
+      return out;
+    }
+    // mode === 'section'
+    const secDef = DEMO_SECTIONS[demo.section];
+    const tabName = secDef.tabs[demo.tabIndex-1] || secDef.tabs[0];
+    const template = secDef.rowsByTab[tabName] || [];
+    const out=[];
+    template.forEach(function(r){
+      if(r.kind==='slider' && r.parent){
+        if(!demo.toggles[r.parent]) return; // dynamic reveal, same pattern as the real menu's Freecam Speed row
+      }
+      const row=demoCloneRow(r);
+      if(row.kind==='toggle') row.on = !!demo.toggles[row.id];
+      if(row.kind==='slider'){
+        const v = (demo.sliders[row.id]!=null) ? demo.sliders[row.id] : row.sliderDefault;
+        row.sliderValue = v;
+        row.sliderText = String(v);
+      }
+      out.push(row);
+    });
+    return out;
+  }
+
+  function demoSelectable(rows){
+    const idxs=[];
+    for(let i=0;i<rows.length;i++) if(rows[i].kind!=='label') idxs.push(i);
+    return idxs;
+  }
+
+  function demoClampActive(rows){
+    const sel = demoSelectable(rows);
+    if(!sel.length){ demo.activeIdx=0; return; }
+    if(sel.indexOf(demo.activeIdx)===-1) demo.activeIdx = sel[0];
+  }
+
+  function demoRender(){
+    const rows = demoRowsFor();
+    demoClampActive(rows);
+    demo.lastRows = rows;
+    const active = rows[demo.activeIdx];
+    const tabs = (demo.mode==='main') ? ['Main','Bypasses'] : DEMO_SECTIONS[demo.section].tabs;
+    const tabIndex = (demo.mode==='main') ? demo.mainTabIndex : demo.tabIndex;
+    window.staticRender({
+      open:true,
+      theme:'blue',
+      bannerUrl:'',
+      mode: demo.mode,
+      tabs: tabs,
+      tabIndex: tabIndex,
+      sectionTitle: demo.mode==='section' ? demo.section : '',
+      section: demo.mode==='section' ? demo.section : '',
+      rows: rows,
+      activeRow: demo.activeIdx+1,
+      footerLeft: 'Static Menu — DEMO',
+      footerRight: active ? (active.label||'') : '',
+      rowCount: rows.length,
+      loading:false,
+      showKeybindDisplay:true,
+      keybindDisplay:[
+        {label:'Open Menu', key:'F5'},
+        {label:'Freecam', key:'F6', status: demo.toggles.demo_freecam ? 'On':'Off'},
+        {label:'No Clip', key:'N', status: demo.toggles.demo_noclip ? 'On':'Off'},
+      ],
+      showSpectatorDisplay:true,
+      spectatorDisplay:[
+        {name:'xXShadowXx', id:1, dist:'12.4'},
+        {name:'Vortex_', id:2, dist:'34.0'},
+      ],
+      playerInfo:{
+        name:'Tony481', sid:7, phone:'555-0192', radio:3, gender:'Male',
+        alive:true, health:92, armor:40, dist:8.4,
+        vehicle:'Comet S2 Cabrio', weapon:'Unarmed', speed:0, visible:true,
+      },
+    });
+  }
+
+  function demoDrillInto(sectionName){
+    demo.mode='section'; demo.section=sectionName; demo.tabIndex=1; demo.activeIdx=0;
+    demoRender();
+  }
+  function demoGoBack(){
+    if(demo.mode!=='section') return;
+    demo.mode='main'; demo.section=null; demo.activeIdx=0;
+    demoRender();
+  }
+  function demoSetTab(tabIndex1based){
+    const tabs = (demo.mode==='main') ? ['Main','Bypasses'] : DEMO_SECTIONS[demo.section].tabs;
+    const clamped = Math.max(1, Math.min(tabs.length, Number(tabIndex1based)||1));
+    if(demo.mode==='main') demo.mainTabIndex = clamped; else demo.tabIndex = clamped;
+    demo.activeIdx = 0;
+    demoRender();
+  }
+  function demoExecuteRow(idx){
+    const row = demo.lastRows[idx];
+    if(!row) return;
+    if(row.kind==='category'){ demoDrillInto(row.label); return; }
+    if(row.kind==='toggle'){
+      demo.toggles[row.id] = !demo.toggles[row.id];
+      demoRender();
+      return;
+    }
+    if(row.kind==='button'){
+      window.staticNotify && window.staticNotify({title:row.label, message:'Executed (demo)', kind:'success'});
+      return;
+    }
+  }
+  function demoAdjustSlider(delta){
+    const row = demo.lastRows[demo.activeIdx];
+    if(!row || row.kind!=='slider') return;
+    const min=Number(row.sliderMin||0), max=Number(row.sliderMax||100);
+    const cur = (demo.sliders[row.id]!=null) ? demo.sliders[row.id] : row.sliderDefault;
+    let next = cur + delta;
+    if(next<min) next=min; if(next>max) next=max;
+    demo.sliders[row.id]=next;
+    demoRender();
+  }
+  function demoMove(dir){
+    const sel = demoSelectable(demo.lastRows);
+    if(!sel.length) return;
+    let pos = sel.indexOf(demo.activeIdx);
+    if(pos===-1) pos=0;
+    pos = (pos + dir + sel.length) % sel.length;
+    demo.activeIdx = sel[pos];
+    demoRender();
+  }
+  function demoCycleMainTab(dir){
+    if(demo.mode!=='main') return;
+    demoSetTab(demo.mainTabIndex===1 ? 2 : 1);
+  }
+
+  // Row/tab clicks already call nui('menuAction',{index}) / nui('menuTab',{index}) from the
+  // normal DOM wiring further up this file -- nui() routes here in demo mode (see DEMO_MODE
+  // branch at the top of the script), so clicking the rendered menu just works.
+  window.__demoHandleNui = function(name, data){
+    if(name==='menuAction') demoExecuteRow((Number(data.index)||1)-1);
+    else if(name==='menuTab') demoSetTab(Number(data.index)||1);
+  };
+
+  window.addEventListener('keydown', function(e){
+    switch(e.key){
+      case 'ArrowDown': e.preventDefault(); demoMove(1); break;
+      case 'ArrowUp': e.preventDefault(); demoMove(-1); break;
+      case 'ArrowRight': e.preventDefault(); demoAdjustSlider(1); break;
+      case 'ArrowLeft': e.preventDefault(); demoAdjustSlider(-1); break;
+      case 'Enter': e.preventDefault(); demoExecuteRow(demo.activeIdx); break;
+      case 'Backspace': e.preventDefault(); demoGoBack(); break;
+      case 'q': case 'Q': demoCycleMainTab(-1); break;
+      case 'e': case 'E': demoCycleMainTab(1); break;
+      default:
+        if(demo.mode==='section' && /^[1-9]$/.test(e.key)) demoSetTab(Number(e.key));
+    }
+  });
+  const listWrapEl = document.getElementById('listWrap');
+  if(listWrapEl){
+    listWrapEl.addEventListener('wheel', function(e){
+      e.preventDefault();
+      demoMove(e.deltaY > 0 ? 1 : -1);
+    }, { passive:false });
+  }
+
+  // Small on-screen cheat sheet so opening this file cold still tells you how to drive it.
+  const badge=document.createElement('div');
+  badge.textContent='DEMO MODE — ↑↓ naviguer · Entrée activer · ←→ régler slider · Retour arrière · Q/E onglet racine · molette scroller';
+  badge.style.cssText='position:fixed;left:8px;top:8px;z-index:999999;font:11px/1.4 Inter,Segoe UI,Arial,sans-serif;'+
+    'color:#fff;background:rgba(10,12,16,.85);border:1px solid rgba(22,137,212,.5);'+
+    'border-radius:4px;padding:6px 10px;max-width:280px;pointer-events:none;';
+  document.body.appendChild(badge);
+
+  window.addEventListener('load', function(){ demoRender(); });
+  if(document.readyState==='complete') demoRender();
+
+  setTimeout(function(){ window.staticNotify && window.staticNotify({title:'Demo', message:'Interface chargée', kind:'success'}); }, 400);
+})();
 </script>
 </body>
 </html>
