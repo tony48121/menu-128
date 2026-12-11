@@ -560,40 +560,32 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         width: 2.2vw; height: .9vw;
         margin: 0;
         box-sizing: border-box;
-        padding: .1vw;
+        padding: .06vw;
         justify-content: flex-start; align-items: center;
-        background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
-        border: .035vw solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.12);
         border-radius: 999vw;
-        box-shadow: inset 0 .05vw .12vw rgba(0,0,0,0.45), 0 .02vw .04vw rgba(255,255,255,0.04);
-        transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+        transition: background .2s ease;
         cursor: pointer;
         transform: translateY(var(--ctrl-nudge));
     }
 
-    .PWrapper .PTabs .PTab .TOptions .Checkbox:hover {
-        border-color: rgba(255,255,255,0.18);
-    }
-
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked {
-        background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(var(--menu-color),0) 60%), rgba(var(--menu-color), 0.85);
-        border-color: rgba(var(--menu-color), 0.95);
-        box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
+        background: rgb(var(--menu-color));
     }
 
-    /* Track inner width (2.2vw - .1vw*2 padding) minus knob width (.7vw) = 1.3vw of travel. */
+    /* Track inner width (2.2vw - .06vw*2 padding) minus knob width (.78vw) = 1.3vw of travel. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
 
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
-        /* In the flex flow now (no position:absolute, no manual `left`/`top`) -- its .7vw
-           height fills the track's .9vw height minus the .1vw padding on each side exactly,
-           so align-items:center on the track can only ever place it dead-centre vertically. */
+        /* Flat, almost edge-to-edge knob like a native switch -- its .78vw height fills the
+           track's .9vw height minus the .06vw padding on each side exactly, so align-items:center
+           on the track can only ever place it dead-centre vertically, never high/low/clipped. */
         position: relative; flex: 0 0 auto;
-        width: .7vw; height: .7vw;
-        background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
+        width: .78vw; height: .78vw;
+        background: #fff;
         border-radius: 999vw;
-        box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
-        transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+        box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
+        transition: transform .2s cubic-bezier(.34,1.56,.64,1);
     }
 
     .PWrapper .PTabs .PTab .Checkbox {
@@ -602,37 +594,28 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(calc(-50% + .06vw));
         width: 2.2vw; height: .9vw;
         box-sizing: border-box;
-        padding: .1vw;
+        padding: .06vw;
         justify-content: flex-start; align-items: center;
-        background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05) 100%), rgba(255,255,255,0.08);
-        border: .035vw solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.12);
         border-radius: 999vw;
-        box-shadow: inset 0 .05vw .12vw rgba(0,0,0,0.45), 0 .02vw .04vw rgba(255,255,255,0.04);
-        transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+        transition: background .2s ease;
         cursor: pointer;
     }
 
-    .PWrapper .PTabs .PTab .Checkbox:hover {
-        border-color: rgba(255,255,255,0.18);
-    }
-
     .PWrapper .PTabs .PTab .Checkbox.Checked {
-        background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(var(--menu-color),0) 60%), rgba(var(--menu-color), 0.85);
-        border-color: rgba(var(--menu-color), 0.95);
-        box-shadow: inset 0 .05vw .1vw rgba(0,0,0,0.25), 0 0 .5vw .03vw rgba(var(--menu-color),0.55);
+        background: rgb(var(--menu-color));
     }
 
     .PWrapper .PTabs .PTab .Checkbox.Checked .Inside { transform: translateX(1.3vw); }
 
     .PWrapper .PTabs .PTab .Checkbox .Inside {
-        /* Same flex-centred rebuild as the TOptions variant above -- height matches the
-           track's padded inner height exactly, so it can't ride high/low or clip an edge. */
+        /* Same flat, flex-centred knob as the TOptions variant above. */
         position: relative; flex: 0 0 auto;
-        width: .7vw; height: .7vw;
-        background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2e2 70%, #cfcfcf 100%);
+        width: .78vw; height: .78vw;
+        background: #fff;
         border-radius: 999vw;
-        box-shadow: 0 .06vw .14vw rgba(0,0,0,0.55), 0 .01vw .02vw rgba(255,255,255,0.6) inset;
-        transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+        box-shadow: 0 .03vw .08vw rgba(0,0,0,0.4);
+        transition: transform .2s cubic-bezier(.34,1.56,.64,1);
     }
 
     .PWrapper .PTabs .PTab .Checkbox.Checked:active .Inside { transform: translateX(1.16vw) scaleX(1.2); }
