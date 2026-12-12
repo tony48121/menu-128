@@ -636,6 +636,33 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     .PWrapper .PTabs .PTab .TOptions .Checkbox:active::after,
     .PWrapper .PTabs .PTab .Checkbox:active::after { transform: translateY(-50%) scale(1.12); }
 
+    /* ===== ON/OFF switch animation ===== */
+    /* The JS adds `.switching` for ~260ms whenever the toggle actually flips (syncRowChrome).
+       The knob already springs across via its `left` transition; this layers a squash-and-
+       stretch on top -- it briefly elongates horizontally (like it's being flung) then snaps
+       back round -- and the track gives a quick glow pulse. Keyframes replay because the JS
+       removes/re-adds the class with a forced reflow in between. */
+    @keyframes knobSwitch {
+        0%   { transform: translateY(-50%) scaleX(1)    scaleY(1); }
+        40%  { transform: translateY(-50%) scaleX(1.45) scaleY(0.9); }
+        70%  { transform: translateY(-50%) scaleX(0.92) scaleY(1.04); }
+        100% { transform: translateY(-50%) scaleX(1)    scaleY(1); }
+    }
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.switching::after,
+    .PWrapper .PTabs .PTab .Checkbox.switching::after {
+        animation: knobSwitch .26s ease-out;
+    }
+
+    @keyframes trackPulse {
+        0%   { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .2vw .0vw rgba(var(--menu-color),0.4); }
+        45%  { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .7vw .12vw rgba(var(--menu-color),0.85); }
+        100% { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .45vw .03vw rgba(var(--menu-color),0.6); }
+    }
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked.switching,
+    .PWrapper .PTabs .PTab .Checkbox.Checked.switching {
+        animation: trackPulse .26s ease-out;
+    }
+
     .PWrapper .PTabs .PTab .TOptions .Slider {
         position: relative; display: flex;
         flex: 0 0 2.2vw;
@@ -3253,7 +3280,18 @@ function S(inner){
     // or recycled without refs — behaviour is identical either way, just cheaper.
     if(row.kind==='toggle'){
       const cb=el._cb||el.querySelector('.Checkbox');
-      if(cb) cb.classList.toggle('Checked', !!row.on);
+      if(cb){
+        // Only replay the switch animation when the state actually flips (not on every
+        // re-render / nav), otherwise the knob would squash every frame it's redrawn.
+        const was=cb.classList.contains('Checked'), now=!!row.on;
+        cb.classList.toggle('Checked', now);
+        if(was!==now){
+          cb.classList.remove('switching');
+          void cb.offsetWidth;              // force reflow so the keyframe restarts cleanly
+          cb.classList.add('switching');
+          setTimeout(function(){ cb.classList.remove('switching'); }, 260);
+        }
+      }
       if(row.sliderMode==='Choice'){
         const chip=el._chip||el.querySelector('.Scrollable.with-checkbox span:nth-child(2)');
         if(chip) chip.textContent=choiceChipText(row);
@@ -4133,7 +4171,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12j  (knob nudged out a hair)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12k  (on/off switch animation)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
