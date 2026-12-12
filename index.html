@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="blue">
+<html lang="en" data-theme="blue" data-build="2026-12-12z">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -2200,6 +2200,38 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 })();
 
 /* =====================================================================
+   SELF-WATCH -- this is the fix that lives entirely inside the page: it never
+   needs a resource restart, a manifest edit, or anything typed in a console.
+   The page itself re-reads its own file every few seconds (cache fully
+   disabled) and compares the build stamp on the <html> tag against what's
+   on disk right now. The moment the file on disk differs from what's
+   actually rendered, it force-reloads itself. So from now on, replacing the
+   file is the whole fix -- the UI finds out and refreshes on its own,
+   normally within ~3s, with no extra step after that.
+   ===================================================================== */
+(function(){
+  var myBuild = document.documentElement.getAttribute('data-build') || '';
+  var checking = false;
+  function checkForUpdate(){
+    if (checking) return;
+    checking = true;
+    fetch(location.pathname + '?watch=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.text(); })
+      .then(function(html){
+        var m = /data-build="([^"]*)"/.exec(html);
+        var diskBuild = m ? m[1] : null;
+        if (diskBuild && diskBuild !== myBuild) {
+          var sep = location.search ? '&' : '?';
+          location.replace(location.pathname + location.search + sep + 'v=' + Date.now());
+        }
+      })
+      .catch(function(){ /* NUI frame can't fetch itself in some hosts -- fail silent, no loop */ })
+      .finally(function(){ checking = false; });
+  }
+  setInterval(checkForUpdate, 3000);
+})();
+
+/* =====================================================================
    NUI bridge (replaces the DUI polling globals __staticMenuAction / __staticMenuTab /
    __staticColorPickerAction / __staticMenuPaste with real NUI callbacks).
    Lua -> UI : SendNUIMessage({ t='ui', action='render', payload={...} })
@@ -4154,7 +4186,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12y  (track lightened + border thickened, unmistakable now)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12z  (self-watch: page now auto-detects file changes and reloads itself, no restart needed)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
