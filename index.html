@@ -604,17 +604,17 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         top: 50%;
         left: .06vw;                       /* OFF rest position, flush left */
         transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
-        width: .72vw; height: .72vw;       /* knob eased down a touch per Sam (was .78vw) */
+        width: .66vw; height: .66vw;       /* knob eased down again per Sam (was .72vw) */
         background: #fff;
         border-radius: 999vw;
         box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
         transition: left .18s cubic-bezier(.34,1.56,.64,1);
         pointer-events: none;
     }
-    /* ON: knob flush to the right edge. 2.2vw track - .72vw knob - .06vw gap = 1.42vw. */
+    /* ON: knob flush to the right edge. 2.2vw track - .66vw knob - .06vw gap = 1.48vw. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
     .PWrapper .PTabs .PTab .Checkbox.Checked::after {
-        left: 1.42vw;
+        left: 1.48vw;
     }
 
     /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
@@ -4131,7 +4131,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12b  (knob eased to .72vw)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12c  (knob eased to .66vw)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
