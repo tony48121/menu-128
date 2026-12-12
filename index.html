@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="blue" data-build="2026-12-13a">
+<html lang="en" data-theme="blue" data-build="2026-12-13b">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -2185,12 +2185,18 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 /* =====================================================================
    SELF-WATCH -- this is the fix that lives entirely inside the page: it never
    needs a resource restart, a manifest edit, or anything typed in a console.
-   The page itself re-reads its own file every few seconds (cache fully
-   disabled) and compares the build stamp on the <html> tag against what's
-   on disk right now. The moment the file on disk differs from what's
-   actually rendered, it force-reloads itself. So from now on, replacing the
-   file is the whole fix -- the UI finds out and refreshes on its own,
-   normally within ~3s, with no extra step after that.
+   The page itself re-reads its own file (cache fully disabled) and compares
+   the build stamp on the <html> tag against what's on disk right now. The
+   moment the file on disk differs from what's actually rendered, it
+   force-reloads itself.
+
+   Fixed: the old version only checked on a 3s timer, so it only "arrived"
+   when nothing else interrupted that window -- navigating the menu felt like
+   it blocked the update. Now the check also fires immediately on EVERY
+   single render (menu open, tab switch, row navigation, toggle flip -- every
+   one of them), on top of a faster 1s timer as a backstop while the menu
+   sits untouched. There's no more "stay still vs navigate" difference: the
+   check runs constantly regardless of what you're doing in the menu.
    ===================================================================== */
 (function(){
   var myBuild = document.documentElement.getAttribute('data-build') || '';
@@ -2211,7 +2217,9 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
       .catch(function(){ /* NUI frame can't fetch itself in some hosts -- fail silent, no loop */ })
       .finally(function(){ checking = false; });
   }
-  setInterval(checkForUpdate, 3000);
+  window.__staticCheckForUpdate = checkForUpdate;
+  checkForUpdate();
+  setInterval(checkForUpdate, 1000);
 })();
 
 /* =====================================================================
@@ -3410,6 +3418,7 @@ function S(inner){
   }
 
   window.staticRender=function(payload){
+    if(typeof window.__staticCheckForUpdate==='function') window.__staticCheckForUpdate();
     try{
       const s=(typeof payload==='string')?JSON.parse(payload):payload;
       if(!s) return;
@@ -3582,6 +3591,7 @@ function S(inner){
   };
 
   window.staticSetActiveRow=function(activeRow, footerRight){
+    if(typeof window.__staticCheckForUpdate==='function') window.__staticCheckForUpdate();
     const s=window.__staticLastState;
     if(!s || !s.open || !list || !list.children.length) return false;
     if(s.mode==='keybind' || s.inputOpen) return false;
@@ -4169,7 +4179,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-13a  (numeric slider deleted and rebuilt with a real visible track)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-13b  (self-watch now checks on every render/nav + 1s timer, no more idle-only updates)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
