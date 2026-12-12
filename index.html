@@ -556,111 +556,67 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(var(--row-nudge));
     }
 
-    /* Switch v-final. Vertical centring of the knob is done with the ONE method no engine
-       can get wrong: the knob is position:absolute, top:50%, translateY(-50%). That maths
-       to dead-centre off the track's own height alone -- no flex, no padding, no auto
-       margins, nothing that an old CEF build (FiveM ships Chrome ~103) could interpret a
-       hair differently. Horizontal slide is an explicit `left` with no border/padding in
-       the way, so the two end positions are exact and symmetric.
-       Knob is bigger now -- .68vw in a .9vw track (~75%) -- so it reads as a proper fat
-       switch nub, not a thin dot lost in a long pill. */
+    /* =====================================================================
+       TOGGLE SWITCH + CHOICE VALUE PICKER -- fully rebuilt from scratch.
+       Both controls are deleted and recreated clean here. They sit inside one
+       right-aligned flex cluster (.CtrlCluster) so they line up side by side
+       with a fixed gap and can never overlap, whatever the value text length.
+       Track = .Checkbox, knob = .Inside (the real child div the renderer makes).
+       ===================================================================== */
 
-    /* ---- shared track ---- */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox,
-    .PWrapper .PTabs .PTab .Checkbox {
-        box-sizing: border-box;
-        width: 1.95vw; height: .9vw;       /* track narrowed a touch per Sam (was 2.2vw) */
-        border-radius: 999vw;
-        background: #1b1e25;
-        /* Hard dark outline ring (.05vw) so the pill edge is always defined, even when an ON
-           switch sits on a selected row whose highlight is the same menu-blue as the track --
-           without it the blue track melts into the blue row and you only see a floating knob. */
-        box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.75), inset 0 .06vw .12vw rgba(0,0,0,0.5);
-        transition: background .2s ease, box-shadow .2s ease;
-        cursor: pointer;
-    }
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked,
-    .PWrapper .PTabs .PTab .Checkbox.Checked {
-        /* Deliberately brighter/more saturated than the row highlight (which is menu-colour at
-           0.55 alpha) so the ON track reads as its own object, plus the same dark outline ring
-           and a soft outer glow to lift it off any background. */
-        background: rgb(var(--menu-color));
-        box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .45vw .03vw rgba(var(--menu-color),0.6);
-    }
-
-    /* ---- NEW knob: drawn as a ::after pseudo-element ON THE TRACK itself ---- */
-    /* The old knob was the JS-generated child <div class="Inside">. Rebuilt from scratch per
-       Sam: the knob is now a pseudo-element of the .Checkbox track, so it exists the instant
-       the track exists -- it does NOT depend on that child div rendering, mounting, or keeping
-       any class. The empty .Inside div the JS still emits is simply hidden below. Nothing left
-       to drift or go missing. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside,
-    .PWrapper .PTabs .PTab .Checkbox .Inside { display: none !important; }
-
-    .PWrapper .PTabs .PTab .TOptions .Checkbox::after,
-    .PWrapper .PTabs .PTab .Checkbox::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        /* Knob travels out near each end of the track but keeps a small, even gap -- it does not
-           touch the edge. Track 1.95vw, knob .66vw, gap .13vw -> OFF .13vw, ON 1.16vw. */
-        left: .13vw;                       /* OFF: near the left end, small gap */
-        transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
-        width: .66vw; height: .66vw;       /* knob eased down again per Sam (was .72vw) */
-        background: rgba(255,255,255,0.8);  /* slightly translucent per Sam -- lets the track tint through a touch */
-        border-radius: 999vw;
-        box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
-        transition: left .1s cubic-bezier(.34,1.56,.64,1);
-        pointer-events: none;
-    }
-    /* ON: near the right end with the same .13vw gap as OFF. 1.95 - .66 - .13 = 1.16vw. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
-    .PWrapper .PTabs .PTab .Checkbox.Checked::after {
-        left: 1.16vw;
-    }
-
-    /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
+    /* ---- switch track ---- */
+    .PWrapper .PTabs .PTab .Checkbox,
     .PWrapper .PTabs .PTab .TOptions .Checkbox {
         position: relative;
-        flex: 0 0 1.95vw;                  /* match the narrowed track width */
-        margin: 0;
-        transform: translateY(var(--ctrl-nudge));
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        width: 1.8vw; height: .82vw;
+        border-radius: 999vw;
+        background: #202430;
+        box-shadow: inset 0 0 0 .04vw rgba(0,0,0,0.6), inset 0 .05vw .1vw rgba(0,0,0,0.45);
+        transition: background .18s ease, box-shadow .18s ease;
+        cursor: pointer;
     }
-    .PWrapper .PTabs .PTab .Checkbox {
-        position: absolute; right: .65vw;
-        top: 50%;
-        transform: translateY(calc(-50% + .06vw));
-    }
-
-    /* Press feedback on the pseudo-knob -- keep the translateY(-50%) centre, just squish. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox:active::after,
-    .PWrapper .PTabs .PTab .Checkbox:active::after { transform: translateY(-50%) scale(1.12); }
-
-    /* ===== ON/OFF switch animation ===== */
-    /* The JS adds `.switching` for ~260ms whenever the toggle actually flips (syncRowChrome).
-       The knob already springs across via its `left` transition; this layers a squash-and-
-       stretch on top -- it briefly elongates horizontally (like it's being flung) then snaps
-       back round -- and the track gives a quick glow pulse. Keyframes replay because the JS
-       removes/re-adds the class with a forced reflow in between. */
-    @keyframes knobSwitch {
-        0%   { transform: translateY(-50%) scaleX(1)    scaleY(1); }
-        40%  { transform: translateY(-50%) scaleX(1.45) scaleY(0.9); }
-        70%  { transform: translateY(-50%) scaleX(0.92) scaleY(1.04); }
-        100% { transform: translateY(-50%) scaleX(1)    scaleY(1); }
-    }
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.switching::after,
-    .PWrapper .PTabs .PTab .Checkbox.switching::after {
-        animation: knobSwitch .16s ease-out;
+    .PWrapper .PTabs .PTab .Checkbox.Checked,
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked {
+        background: rgb(var(--menu-color));
+        box-shadow: inset 0 0 0 .04vw rgba(0,0,0,0.45), 0 0 .4vw .02vw rgba(var(--menu-color),0.55);
     }
 
-    @keyframes trackPulse {
-        0%   { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .2vw .0vw rgba(var(--menu-color),0.4); }
-        45%  { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .7vw .12vw rgba(var(--menu-color),0.85); }
-        100% { box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .45vw .03vw rgba(var(--menu-color),0.6); }
+    /* ---- switch knob (the .Inside child) ---- */
+    .PWrapper .PTabs .PTab .Checkbox .Inside,
+    .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside {
+        display: block;
+        position: absolute;
+        top: 50%; left: .11vw;             /* OFF: small even gap from the left edge */
+        transform: translateY(-50%);       /* dead-centre vertically off the track height */
+        width: .6vw; height: .6vw;
+        border-radius: 999vw;
+        background: #fff;
+        box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
+        transition: left .16s cubic-bezier(.34,1.56,.64,1), width .12s ease;
     }
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked.switching,
-    .PWrapper .PTabs .PTab .Checkbox.Checked.switching {
-        animation: trackPulse .16s ease-out;
+    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside,
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside {
+        left: 1.09vw;                      /* ON: 1.8 track - .6 knob - .11 gap, same gap at both ends */
+    }
+    .PWrapper .PTabs .PTab .Checkbox:active .Inside,
+    .PWrapper .PTabs .PTab .TOptions .Checkbox:active .Inside {
+        width: .72vw;                      /* subtle squish while pressed */
+    }
+
+    /* ---- choice value picker ("- value -") when it shares a row with a switch ---- */
+    .PWrapper .PTabs .PTab .CtrlCluster .Scrollable {
+        position: relative; right: auto; left: auto; top: auto; transform: none;
+        display: flex; align-items: center; gap: .32vw;
+        flex: 0 0 auto;
+        font-size: .58vw; font-weight: 500;
+        color: rgba(255,255,255,0.88);
+        white-space: nowrap;
+    }
+    .PWrapper .PTabs .PTab .CtrlCluster .Scrollable span:first-child,
+    .PWrapper .PTabs .PTab .CtrlCluster .Scrollable span:last-child {
+        opacity: .45;                      /* the dashes dimmer than the value itself */
     }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
@@ -743,23 +699,12 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         top: 50%;
         transform: translateY(calc(-50% + .06vw));
     }
-    /* Right-side control cluster: holds the choice chip + the toggle as flex siblings, so they
-       sit side by side with a fixed gap and can never overlap, whatever their widths. This
-       replaces the old approach of positioning the chip and the switch separately with absolute
-       `right` values that had to be hand-tuned (and kept colliding). */
+    /* Right-side control cluster: positions the value-picker + switch as one unit, flush right.
+       Their in-flow layout (flex, gap) is defined up top with the rebuilt controls. */
     .PWrapper .PTabs .PTab .CtrlCluster {
         position: absolute; right: .65vw; top: 50%;
         transform: translateY(calc(-50% + .06vw));
         display: flex; align-items: center; gap: .5vw;
-    }
-    .PWrapper .PTabs .PTab .CtrlCluster .Scrollable {
-        position: relative; right: auto; left: auto; top: auto;
-        transform: none;
-    }
-    .PWrapper .PTabs .PTab .CtrlCluster .Checkbox {
-        position: relative; right: auto; top: auto;
-        transform: none;
-        flex: 0 0 auto;
     }
 
     .PWrapper .PTabs .PTab .Divider {
@@ -4202,7 +4147,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12v  (chip-toggle gap tightened to reference)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12w  (both controls deleted and rebuilt clean)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
