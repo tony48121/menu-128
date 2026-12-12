@@ -1571,14 +1571,6 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
   border-color:rgba(229,72,72,0.95);
   box-shadow:0 0 .18vw .02vw rgba(229,72,72,0.85);
 }
-/* On rows that carry a toggle, pull the selection highlight's right edge in so the blue box
-   stops just before the switch instead of running right up to the row edge underneath it --
-   the toggle then sits clear of the selection, on the plain row, not inside the blue box.
-   Toggle: right:.65vw, width 1.95vw -> its left edge is 2.6vw from the row's right edge, so the
-   box ends at 2.75vw, a hair before it. */
-.PWrapper .PTabs .PTab.active.has-toggle:not(.is-header):not(.is-section)::after{
-  right:2.75vw;
-}
 .PWrapper .PTabs .PTab > *{position:relative; z-index:1;}
 .PTLabel > .fa-solid,
 .PTLabel .ico{
@@ -2648,9 +2640,6 @@ function S(inner){
       const c=document.createElement('div'); c.className='Checkbox'+(r.on?' Checked':'');
       c.innerHTML='<div class="Inside"></div>'; tab.appendChild(c);
       tab._cb=c;
-      // Marks the row so the active-selection highlight box can stop short of the toggle
-      // instead of running underneath it (see .has-toggle::after rule).
-      tab.classList.add('has-toggle');
     } else if(kind==='slider'){
       if(isChoiceLikeRow(r)){
         const sc=document.createElement('div'); sc.className='Scrollable';
@@ -4196,7 +4185,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12n  (choice chip clears the toggle)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12o  (selection box full width again)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
