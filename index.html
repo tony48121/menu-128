@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="blue" data-build="2026-12-12z">
+<html lang="en" data-theme="blue" data-build="2026-12-13a">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -626,41 +626,23 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         opacity: .45;                      /* the dashes dimmer than the value itself */
     }
 
-    .PWrapper .PTabs .PTab .TOptions .Slider {
-        position: relative; display: flex;
-        flex: 0 0 2.2vw;
-        width: 2.2vw; height: .18vw;
-        justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.06);
-        border-radius: .26vw;
-        transform: translateY(var(--ctrl-nudge));
-    }
-
-    .PWrapper .PTabs .PTab .TOptions .Slider .Progress {
-        position: absolute; display: flex; height: 100%;
-        justify-content: center; align-items: center;
-        background: linear-gradient(90deg,
-            rgba(var(--menu-color),0.7) 0%, rgb(var(--menu-color)) 100%);
-        border-radius: .26vw;
-        box-shadow: 0 0 .3vw rgba(var(--menu-color),0.35);
-    }
-
-    .PWrapper .PTabs .PTab .TOptions .Slider .Progress .Thumb {
-        position: absolute; display: flex; right: 0;
-        width: .38vw; height: .38vw;
-        background: #fff;
-        border-radius: 999vw;
-        box-shadow: 0 .04vw .1vw rgba(0,0,0,0.4), 0 0 .3vw rgba(var(--menu-color),0.5);
-    }
-
+    /* =====================================================================
+       NUMERIC SLIDER -- deleted and recreated clean, same treatment as the
+       toggle rebuild above. The old track (rgba(255,255,255,0.06), a hairline
+       at .18vw tall) was invisible against a dark row -- all that showed was
+       a thumb nearly 2x taller than its own track, looking like a floating
+       dot on nothing. Same fix as the toggle: a real visible pill track with
+       a border, sized so the thumb sits ON it instead of overflowing it.
+       ===================================================================== */
     .PWrapper .PTabs .PTab .Slider {
-        position: absolute; display: flex; right: .65vw;
+        position: absolute; box-sizing: border-box; right: .65vw;
         top: 50%;
         transform: translateY(-50%);
-        width: 2.2vw; height: .18vw;
-        justify-content: flex-start; align-items: center;
-        background: rgba(255,255,255,0.06);
-        border-radius: .26vw;
+        width: 2.2vw; height: .32vw;
+        background: #454c5e;
+        border: .055vw solid rgba(255,255,255,0.35);
+        border-radius: 999vw;
+        overflow: visible;
     }
 
     .PWrapper .PTabs .PTab .SliderValue {
@@ -679,20 +661,21 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
 
     .PWrapper .PTabs .PTab .Slider .Progress {
-        position: absolute; display: flex; height: 100%;
-        justify-content: center; align-items: center;
+        position: absolute; left: 0; top: 0; height: 100%;
         background: linear-gradient(90deg,
             rgba(var(--menu-color),0.7) 0%, rgb(var(--menu-color)) 100%);
-        border-radius: .26vw;
+        border-radius: 999vw;
         box-shadow: 0 0 .3vw rgba(var(--menu-color),0.35);
     }
 
     .PWrapper .PTabs .PTab .Slider .Progress .Thumb {
-        position: absolute; display: flex; right: 0;
-        width: .38vw; height: .38vw;
+        position: absolute; right: -.09vw; top: 50%;
+        transform: translateY(-50%);
+        width: .5vw; height: .5vw;
         background: #fff;
+        border: .04vw solid rgba(255,255,255,0.9);
         border-radius: 999vw;
-        box-shadow: 0 .04vw .1vw rgba(0,0,0,0.4), 0 0 .3vw rgba(var(--menu-color),0.5);
+        box-shadow: 0 .04vw .12vw rgba(0,0,0,0.5), 0 0 .3vw rgba(var(--menu-color),0.6);
     }
 
     .PWrapper .PTabs .PTab .Scrollable {
@@ -4186,7 +4169,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12z  (self-watch: page now auto-detects file changes and reloads itself, no restart needed)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-13a  (numeric slider deleted and rebuilt with a real visible track)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
