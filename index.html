@@ -605,7 +605,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         /* Knob sits near the centre of the track (centre would be .645vw for a .66vw knob in a
            1.95vw track) and only shifts a tiny bit each way: .4vw when OFF (just left of centre),
            .89vw when ON (just right of centre) -- a small, even nudge instead of edge-to-edge. */
-        left: .4vw;                        /* OFF: a hair left of centre */
+        left: .52vw;                       /* OFF: just barely left of centre */
         transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
         width: .66vw; height: .66vw;       /* knob eased down again per Sam (was .72vw) */
         background: rgba(255,255,255,0.8);  /* slightly translucent per Sam -- lets the track tint through a touch */
@@ -614,10 +614,10 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transition: left .18s cubic-bezier(.34,1.56,.64,1);
         pointer-events: none;
     }
-    /* ON: a hair right of centre, symmetric with the OFF nudge (.645 centre ± ~.245vw). */
+    /* ON: just barely right of centre, symmetric with the OFF nudge (.645 centre ± ~.125vw). */
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
     .PWrapper .PTabs .PTab .Checkbox.Checked::after {
-        left: .89vw;
+        left: .77vw;
     }
 
     /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
@@ -4134,7 +4134,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12f  (knob small centred nudge)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12g  (knob smaller nudge)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
