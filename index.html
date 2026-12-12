@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="blue" data-build="2026-12-13d">
+<html lang="en" data-theme="blue" data-build="2026-12-13e">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -2183,84 +2183,6 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 })();
 
 /* =====================================================================
-   SELF-WATCH -- this is the fix that lives entirely inside the page: it never
-   needs a resource restart, a manifest edit, or anything typed in a console.
-   The page itself re-reads its own file (cache fully disabled) and compares
-   the build stamp on the <html> tag against what's on disk right now. The
-   moment the file on disk differs from what's actually rendered, it
-   force-reloads itself.
-
-   Fixed: the old version only checked on a 3s timer, so it only "arrived"
-   when nothing else interrupted that window -- navigating the menu felt like
-   it blocked the update. Now the check also fires immediately on EVERY
-   single render (menu open, tab switch, row navigation, toggle flip -- every
-   one of them), on top of a faster 1s timer as a backstop while the menu
-   sits untouched. There's no more "stay still vs navigate" difference: the
-   check runs constantly regardless of what you're doing in the menu.
-   ===================================================================== */
-
-/* Shared by every self-reload path below. A plain location.replace() wipes
-   all in-memory JS state, so the menu would flash shut and stay shut until
-   Lua happens to send the next full render -- that's the "le menu se ferme
-   tout seul" bug. Fix: snapshot whatever staticRender was last called with
-   into sessionStorage right before reloading, then restore it immediately
-   once the fresh page boots, before Lua even has to resend anything.
-   sessionStorage survives a same-origin location.replace in the same tab. */
-function staticSeamlessReload(){
-  try{
-    if (window.__staticLastState) {
-      sessionStorage.setItem('__staticReloadState', JSON.stringify(window.__staticLastState));
-    }
-  }catch(_){}
-  try{
-    var sep = location.search ? '&' : '?';
-    location.replace(location.pathname + location.search + sep + 'v=' + Date.now());
-  }catch(_){}
-}
-
-(function(){
-  var myBuild = document.documentElement.getAttribute('data-build') || '';
-  var checking = false;
-  function checkForUpdate(){
-    if (checking) return;
-    checking = true;
-    fetch(location.pathname + '?watch=' + Date.now(), { cache: 'no-store' })
-      .then(function(r){ return r.text(); })
-      .then(function(html){
-        var m = /data-build="([^"]*)"/.exec(html);
-        var diskBuild = m ? m[1] : null;
-        if (diskBuild && diskBuild !== myBuild) staticSeamlessReload();
-      })
-      .catch(function(){ /* NUI frame can't fetch itself in some hosts -- fail silent, no loop */ })
-      .finally(function(){ checking = false; });
-  }
-  window.__staticCheckForUpdate = checkForUpdate;
-  checkForUpdate();
-  setInterval(checkForUpdate, 1000);
-})();
-
-/* =====================================================================
-   HARD-RELOAD FALLBACK -- the check above depends on fetch() being able to
-   re-read this page's own file with the cache truly bypassed. Some NUI hosts
-   serve their resource files through a virtual scheme that doesn't behave
-   like a normal web server (query strings or cache headers on a fetch() can
-   be ignored even though they work fine on a real page navigation). That's
-   exactly the gap that explained "it updates on some rows/controls but not
-   others" -- the diff-check silently kept reading a stale copy for the
-   fetch, while the real page only ever gets the true file on an actual
-   navigation. So this one is unconditional -- no fetch, no diff, no "only
-   when idle" / "only when not navigating" distinction at all -- every 10s it
-   just does the same one-time cache-bust reload from the very top of this
-   file, the one already proven to always pick up the real file on disk.
-   Worst case this is a no-op reload; best case it's the guaranteed fix for
-   every case the fetch-based check above can miss, whatever you're doing in
-   the menu when it fires.
-   ===================================================================== */
-(function(){
-  setInterval(staticSeamlessReload, 10000);
-})();
-
-/* =====================================================================
    NUI bridge (replaces the DUI polling globals __staticMenuAction / __staticMenuTab /
    __staticColorPickerAction / __staticMenuPaste with real NUI callbacks).
    Lua -> UI : SendNUIMessage({ t='ui', action='render', payload={...} })
@@ -3456,7 +3378,6 @@ function S(inner){
   }
 
   window.staticRender=function(payload){
-    if(typeof window.__staticCheckForUpdate==='function') window.__staticCheckForUpdate();
     try{
       const s=(typeof payload==='string')?JSON.parse(payload):payload;
       if(!s) return;
@@ -3628,25 +3549,7 @@ function S(inner){
     }
   };
 
-  /* Right after staticRender exists: if a self-reload just happened, this is
-     the very first thing that runs on the fresh page. Pull back whatever was
-     showing right before the reload and redraw it immediately, so the menu
-     never actually goes blank/closed -- it just redraws the same state on
-     the new build. Lua's own next render message overwrites this normally a
-     moment later, no conflict. */
-  (function(){
-    try{
-      var saved = sessionStorage.getItem('__staticReloadState');
-      if (saved) {
-        sessionStorage.removeItem('__staticReloadState');
-        var s = JSON.parse(saved);
-        if (s) window.staticRender(s);
-      }
-    }catch(_){}
-  })();
-
   window.staticSetActiveRow=function(activeRow, footerRight){
-    if(typeof window.__staticCheckForUpdate==='function') window.__staticCheckForUpdate();
     const s=window.__staticLastState;
     if(!s || !s.open || !list || !list.children.length) return false;
     if(s.mode==='keybind' || s.inputOpen) return false;
@@ -4234,7 +4137,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-13d  (self-reload now restores menu state instantly -- fixes "le menu se ferme tout seul")', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-13e  (self-watch / auto-reload fully removed, back to the one-shot cache-bust only)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
