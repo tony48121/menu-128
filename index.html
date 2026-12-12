@@ -569,7 +569,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     .PWrapper .PTabs .PTab .TOptions .Checkbox,
     .PWrapper .PTabs .PTab .Checkbox {
         box-sizing: border-box;
-        width: 2.2vw; height: .9vw;
+        width: 1.95vw; height: .9vw;       /* track narrowed a touch per Sam (was 2.2vw) */
         border-radius: 999vw;
         background: #1b1e25;
         /* Hard dark outline ring (.05vw) so the pill edge is always defined, even when an ON
@@ -611,16 +611,17 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transition: left .18s cubic-bezier(.34,1.56,.64,1);
         pointer-events: none;
     }
-    /* ON: knob flush to the right edge. 2.2vw track - .66vw knob - .06vw gap = 1.48vw. */
+    /* ON: knob near the right edge with the same tiny gap as OFF. 1.95vw track - .66vw knob
+       - .06vw gap = 1.23vw, so the knob keeps an even sliver of space at both ends. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
     .PWrapper .PTabs .PTab .Checkbox.Checked::after {
-        left: 1.48vw;
+        left: 1.23vw;
     }
 
     /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
     .PWrapper .PTabs .PTab .TOptions .Checkbox {
         position: relative;
-        flex: 0 0 2.2vw;
+        flex: 0 0 1.95vw;                  /* match the narrowed track width */
         margin: 0;
         transform: translateY(var(--ctrl-nudge));
     }
@@ -4131,7 +4132,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12c  (knob eased to .66vw)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12d  (track narrowed to 1.95vw)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
