@@ -743,10 +743,12 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         top: 50%;
         transform: translateY(calc(-50% + .06vw));
     }
-    .PWrapper .PTabs .PTab .Scrollable.with-checkbox {
+    .PWrapper .PTabs .PTab .Scrollable.with-checkbox,
+    .PWrapper .PTabs .PTab.choice-toggle-row .Scrollable {
         /* Chip pushed well left of the toggle. Toggle left edge is at 2.6vw from the row's right
            edge; chip right edge at 5.3vw leaves a wide ~2.7vw gap so the "- value -" selector
-           sits well away from the switch. */
+           sits well away from the switch. Second selector catches the chip by its ROW class too,
+           in case the chip's own class ever differs. */
         right: 5.3vw;
     }
 
@@ -2636,6 +2638,9 @@ function S(inner){
         sc.appendChild(l); sc.appendChild(m); sc.appendChild(rr);
         tab.appendChild(sc);
         tab._chip=m;
+        // Row-level marker too, so the left-shift catches the chip even if the class on the
+        // chip itself ever differs -- the rule targets any .Scrollable inside this row.
+        tab.classList.add('choice-toggle-row');
       }
       const c=document.createElement('div'); c.className='Checkbox'+(r.on?' Checked':'');
       c.innerHTML='<div class="Inside"></div>'; tab.appendChild(c);
@@ -4185,7 +4190,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12r  (choice chip shifted far left)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12s  (choice chip shift made robust)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
