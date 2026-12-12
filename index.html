@@ -748,8 +748,8 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         /* Chip pushed well left of the toggle. Toggle left edge is at 2.6vw from the row's right
            edge; chip right edge at 5.3vw leaves a wide ~2.7vw gap so the "- value -" selector
            sits well away from the switch. Second selector catches the chip by its ROW class too,
-           in case the chip's own class ever differs. */
-        right: 5.3vw;
+           and !important guarantees nothing with higher specificity can hold it near the toggle. */
+        right: 5.3vw !important;
     }
 
     .PWrapper .PTabs .PTab .Divider {
@@ -4190,7 +4190,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12s  (choice chip shift made robust)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12t  (choice chip shift forced)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
