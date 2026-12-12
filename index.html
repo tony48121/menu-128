@@ -686,18 +686,34 @@ ul{list-style-type:disc}
 }
 /* ---- fond general des trois blocs : noir profond translucide ---- */
 .menu-root .menu-head,.menu-root .menu-card{background:rgba(8,8,12,0.95)!important;border-color:rgba(255,255,255,0.06)!important}
-/* ---- onglets : barre sombre, actif SOULIGNE (pas rempli) ---- */
+/* ---- onglets : COPIE EXACTE des captures "Settings | Design".
+   Couleurs echantillonnees pixel par pixel sur la photo :
+     fond actif  = degrade vertical SOMBRE rgb(5,7,9) en haut -> bleu-gris
+                   rgb(8,32,49) -> bleu rgb(11,50,76) en bas
+     barre bas   = soulignement bleu vif rgb(19,119,184), CENTRE (pas pleine
+                   largeur), degrade horizontal plus vif au milieu + glow
+     texte       = casse NORMALE, actif blanc / inactif gris moyen #70747e
+   Pas de liseré en haut : le haut de l'onglet est sombre. ---- */
 .menu-root .menu-tabs-bar{background:transparent!important;height:0!important}
-.menu-root .tab-item{background:transparent!important;color:#5d6070!important;box-shadow:none!important;text-shadow:none!important;font-weight:500!important;letter-spacing:0.08em!important}
-.menu-root .tab-item:hover{color:rgba(255,255,255,0.82)!important;background:rgba(255,255,255,0.03)!important}
-.menu-root .tab-item.active{color:#fff!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
-.menu-root .tab-item.active::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:0.22vh;border-radius:0.2vh 0.2vh 0 0;
-  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.4) 0%,rgb(var(--mn-acc-rgb)) 50%,rgba(var(--mn-acc-rgb),0.4) 100%);
-  box-shadow:0 0 0.8vh rgba(var(--mn-acc-rgb),0.6)}
-/* onglet unique (Main/Banner) : meme traitement souligne, jamais rempli */
+/* ecriture : GRASSE et GRANDE, blanc pur pour l'actif (comme "List" sur la
+   photo : lettres pleines, hauteur ~28% de l'onglet) */
+.menu-root .tab-item{background:transparent!important;color:#70747e!important;box-shadow:none!important;text-shadow:none!important;
+  font-weight:700!important;font-size:1.3vh!important;letter-spacing:0.01em!important;text-transform:none!important;
+  border-radius:0.35vh 0.35vh 0 0!important;overflow:hidden}
+.menu-root .tab-item:hover{color:#aeb2bc!important;background:rgba(255,255,255,0.02)!important}
+.menu-root .tab-item.active,.menu-root .tab-item.active:hover,
 .menu-root .menu-tabs .tab-item:only-child,.menu-root .menu-tabs.single .tab-item,
 .menu-root .menu-tabs .tab-item:only-child:hover,.menu-root .menu-tabs.single .tab-item:hover{
-  color:#fff!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;cursor:default}
+  color:#fff!important;cursor:pointer;text-transform:none!important;font-weight:700!important;border-radius:0.35vh 0.35vh 0 0!important;
+  background:linear-gradient(180deg,rgb(9,10,8) 0%,rgb(8,30,46) 55%,rgb(9,44,66) 100%)!important;
+  box-shadow:inset 0 0.5vh 0.5vh rgba(0,0,0,0.4)!important;
+  text-shadow:0 0.1vh 0.25vh rgba(0,0,0,0.7)!important}
+/* barre bleu vif en BAS, centree, lumineuse : pic rgb(20,130,202) au milieu */
+.menu-root .tab-item.active::after,
+.menu-root .menu-tabs .tab-item:only-child::after,.menu-root .menu-tabs.single .tab-item::after{
+  content:"";position:absolute;left:14%;right:14%;bottom:0;height:0.32vh;border-radius:0.2vh 0.2vh 0 0;
+  background:linear-gradient(90deg,rgba(20,130,202,0.12) 0%,rgb(20,130,202) 50%,rgba(20,130,202,0.12) 100%);
+  box-shadow:0 0 0.7vh rgba(20,130,202,0.85),0 0 0.25vh rgba(130,205,255,0.9)}
 /* ---- ligne selectionnee : bulle bleue translucide pleine largeur ---- */
 .menu-root .selection-highlight{
   background:rgba(var(--mn-acc-rgb),0.55)!important;
@@ -2515,7 +2531,7 @@ addEventListener('keydown',e=>{
     else { J('hideLoading'); }
 
     var tabs=Array.isArray(s.tabs)?s.tabs:[];
-    if(tabs.length>1) J('setTabs',{tabs:tabs,index:(s.tabIndex||1)-1});
+    if(tabs.length) J('setTabs',{tabs:tabs,index:(s.tabIndex||1)-1});
     else J('resetTabs');
 
     if(s.sectionTitle||s.section) J('setBreadcrumb',{path:String(s.sectionTitle||s.section||'')});
