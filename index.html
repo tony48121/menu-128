@@ -605,7 +605,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         left: .06vw;                       /* OFF rest position, flush left */
         transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
         width: .66vw; height: .66vw;       /* knob eased down again per Sam (was .72vw) */
-        background: #fff;
+        background: rgba(255,255,255,0.8);  /* slightly translucent per Sam -- lets the track tint through a touch */
         border-radius: 999vw;
         box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
         transition: left .18s cubic-bezier(.34,1.56,.64,1);
@@ -4132,7 +4132,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12d  (track narrowed to 1.95vw)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12e  (knob slightly translucent)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
