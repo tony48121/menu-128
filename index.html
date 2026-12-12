@@ -1096,7 +1096,14 @@ function refresh(){
    APRES la sequence de chargement du script, son ecran de boot (9 s de
    filet de securite) restait devant le menu : on appuyait sur la touche,
    le panneau etait bien construit... mais cache par l'overlay. */
-const showMenu=()=>{B.closed=false;hideLoading();present(B.slot,true,buildMenu,planMenu);refresh()};
+const showMenu=()=>{
+  B.closed=false;hideLoading();present(B.slot,true,buildMenu,planMenu);refresh();
+  /* Doit apparaitre TOUT SEUL a chaque lancement du menu tant qu'aucune
+     touche n'est enregistree -> branche sur showMenu (toujours appelee a
+     chaque ouverture), pas sur buildMenu (qui peut ne pas re-executer si
+     le menu se rouvre avant la fin de son animation de fermeture). */
+  if(!getMenuKey())setTimeout(openMenuKeyCapture,260);
+};
 /* Fermeture DETERMINISTE : le panneau est retire immediatement, sans animation
    ni etat "out" pouvant rester bloque. C'est ce qui garantit que le menu peut
    se fermer pendant qu'une notification s'affiche a cote (la fenetre NUI
@@ -1407,8 +1414,12 @@ function updateMenuKeyBtn(){
   B.keyBtn.textContent=l?('☑ '+l):'Définir la touche';
 }
 function openMenuKeyCapture(){
-  menuKeyCapturing=true;menuKeyPending=null;
+  menuKeyPending=null;menuKeyCapturing=false;
   warpKeyCaptureUI(true,getMenuKeyLabel()||'?','Touche pour ouvrir le menu');
+  /* arme la capture un peu apres l'affichage : sinon la touche qui vient
+     d'ouvrir le menu (encore en train de "retomber") se fait avaler comme
+     si c'etait la nouvelle touche choisie. */
+  setTimeout(()=>{menuKeyCapturing=true},180);
 }
 function closeMenuKeyCapture(){menuKeyCapturing=false;menuKeyPending=null;warpKeyCaptureUI(false)}
 addEventListener('keydown',e=>{
