@@ -588,27 +588,33 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         box-shadow: inset 0 0 0 .05vw rgba(0,0,0,0.6), 0 0 .45vw .03vw rgba(var(--menu-color),0.6);
     }
 
-    /* ---- shared knob ---- */
+    /* ---- NEW knob: drawn as a ::after pseudo-element ON THE TRACK itself ---- */
+    /* The old knob was the JS-generated child <div class="Inside">. Rebuilt from scratch per
+       Sam: the knob is now a pseudo-element of the .Checkbox track, so it exists the instant
+       the track exists -- it does NOT depend on that child div rendering, mounting, or keeping
+       any class. The empty .Inside div the JS still emits is simply hidden below. Nothing left
+       to drift or go missing. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox .Inside,
-    .PWrapper .PTabs .PTab .Checkbox .Inside {
+    .PWrapper .PTabs .PTab .Checkbox .Inside { display: none !important; }
+
+    .PWrapper .PTabs .PTab .TOptions .Checkbox::after,
+    .PWrapper .PTabs .PTab .Checkbox::after {
+        content: "";
         position: absolute;
         top: 50%;
-        left: .11vw;                       /* OFF rest position */
-        transform: translateY(-50%);       /* bullet-proof vertical centre */
-        width: .68vw; height: .68vw;
-        /* === LOAD-TEST COLOUR === temporarily bright green so there is zero ambiguity about
-           whether the game is running this exact file. If the knob is GREEN after a restart,
-           the file loads and the next build makes it white + perfect. If it's still white,
-           the game is serving a different/cached file and the fix is deployment, not CSS. */
-        background: #00ff66;
+        left: .06vw;                       /* OFF rest position, flush left */
+        transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
+        width: .78vw; height: .78vw;       /* big knob, ~87% of the .9vw track */
+        background: #fff;
         border-radius: 999vw;
         box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
-        transition: left .2s cubic-bezier(.34,1.56,.64,1);
+        transition: left .18s cubic-bezier(.34,1.56,.64,1);
+        pointer-events: none;
     }
-    /* ON position: track inner width (2.2 - knob .68 - two .11vw gaps) = 1.3vw travel + .11 start = 1.41vw. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked .Inside,
-    .PWrapper .PTabs .PTab .Checkbox.Checked .Inside {
-        left: 1.41vw;
+    /* ON: knob flush to the right edge. 2.2vw track - .78vw knob - .06vw gap = 1.36vw. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
+    .PWrapper .PTabs .PTab .Checkbox.Checked::after {
+        left: 1.36vw;
     }
 
     /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
@@ -624,10 +630,9 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transform: translateY(calc(-50% + .06vw));
     }
 
-    /* Press feedback: keep the translateY(-50%) centre, just squish the knob a touch. The
-       `left` is handled by the Checked/unchecked rules above, so these only touch transform. */
-    .PWrapper .PTabs .PTab .TOptions .Checkbox:active .Inside,
-    .PWrapper .PTabs .PTab .Checkbox:active .Inside { transform: translateY(-50%) scale(1.12); }
+    /* Press feedback on the pseudo-knob -- keep the translateY(-50%) centre, just squish. */
+    .PWrapper .PTabs .PTab .TOptions .Checkbox:active::after,
+    .PWrapper .PTabs .PTab .Checkbox:active::after { transform: translateY(-50%) scale(1.12); }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
         position: relative; display: flex;
@@ -4126,7 +4131,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-11f-TEST  (GREEN knob load-test)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12a  (knob rebuilt as ::after pseudo-element)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
