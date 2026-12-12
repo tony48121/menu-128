@@ -603,8 +603,8 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         position: absolute;
         top: 50%;
         /* Knob travels out near each end of the track but keeps a small, even gap -- it does not
-           touch the edge. Track 1.95vw, knob .66vw, gap .18vw -> OFF .18vw, ON 1.11vw. */
-        left: .18vw;                       /* OFF: near the left end, small gap */
+           touch the edge. Track 1.95vw, knob .66vw, gap .13vw -> OFF .13vw, ON 1.16vw. */
+        left: .13vw;                       /* OFF: near the left end, small gap */
         transform: translateY(-50%);       /* bullet-proof vertical centre off track height */
         width: .66vw; height: .66vw;       /* knob eased down again per Sam (was .72vw) */
         background: rgba(255,255,255,0.8);  /* slightly translucent per Sam -- lets the track tint through a touch */
@@ -613,10 +613,10 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         transition: left .18s cubic-bezier(.34,1.56,.64,1);
         pointer-events: none;
     }
-    /* ON: near the right end with the same .18vw gap as OFF. 1.95 - .66 - .18 = 1.11vw. */
+    /* ON: near the right end with the same .13vw gap as OFF. 1.95 - .66 - .13 = 1.16vw. */
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked::after,
     .PWrapper .PTabs .PTab .Checkbox.Checked::after {
-        left: 1.11vw;
+        left: 1.16vw;
     }
 
     /* ---- per-variant positioning of the track itself (unchanged anchoring) ---- */
@@ -4133,7 +4133,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12i  (knob nudged in a hair)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12j  (knob nudged out a hair)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
