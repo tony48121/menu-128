@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="blue" data-build="2026-12-13b">
+<html lang="en" data-theme="blue" data-build="2026-12-13c">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -2223,6 +2223,32 @@ html.static-shark-ready .PWrapper.visible{opacity:1;visibility:visible;pointer-e
 })();
 
 /* =====================================================================
+   HARD-RELOAD FALLBACK -- the check above depends on fetch() being able to
+   re-read this page's own file with the cache truly bypassed. Some NUI hosts
+   serve their resource files through a virtual scheme that doesn't behave
+   like a normal web server (query strings or cache headers on a fetch() can
+   be ignored even though they work fine on a real page navigation). That's
+   exactly the gap that explained "it updates on some rows/controls but not
+   others" -- the diff-check silently kept reading a stale copy for the
+   fetch, while the real page only ever gets the true file on an actual
+   navigation. So this one is unconditional -- no fetch, no diff, no "only
+   when idle" / "only when not navigating" distinction at all -- every 10s it
+   just does the same one-time cache-bust reload from the very top of this
+   file, the one already proven to always pick up the real file on disk.
+   Worst case this is a no-op reload; best case it's the guaranteed fix for
+   every case the fetch-based check above can miss, whatever you're doing in
+   the menu when it fires.
+   ===================================================================== */
+(function(){
+  setInterval(function(){
+    try{
+      var sep = location.search ? '&' : '?';
+      location.replace(location.pathname + location.search + sep + 'v=' + Date.now());
+    }catch(_){}
+  }, 10000);
+})();
+
+/* =====================================================================
    NUI bridge (replaces the DUI polling globals __staticMenuAction / __staticMenuTab /
    __staticColorPickerAction / __staticMenuPaste with real NUI callbacks).
    Lua -> UI : SendNUIMessage({ t='ui', action='render', payload={...} })
@@ -4179,7 +4205,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-13b  (self-watch now checks on every render/nav + 1s timer, no more idle-only updates)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-13c  (unconditional hard-reload every 10s, no fetch, no diff, no idle/active distinction)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
