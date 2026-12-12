@@ -610,7 +610,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
         background: rgba(255,255,255,0.8);  /* slightly translucent per Sam -- lets the track tint through a touch */
         border-radius: 999vw;
         box-shadow: 0 .04vw .1vw rgba(0,0,0,0.5);
-        transition: left .18s cubic-bezier(.34,1.56,.64,1);
+        transition: left .1s cubic-bezier(.34,1.56,.64,1);
         pointer-events: none;
     }
     /* ON: near the right end with the same .13vw gap as OFF. 1.95 - .66 - .13 = 1.16vw. */
@@ -650,7 +650,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
     .PWrapper .PTabs .PTab .TOptions .Checkbox.switching::after,
     .PWrapper .PTabs .PTab .Checkbox.switching::after {
-        animation: knobSwitch .26s ease-out;
+        animation: knobSwitch .16s ease-out;
     }
 
     @keyframes trackPulse {
@@ -660,7 +660,7 @@ html,body,.PWrapper{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-op
     }
     .PWrapper .PTabs .PTab .TOptions .Checkbox.Checked.switching,
     .PWrapper .PTabs .PTab .Checkbox.Checked.switching {
-        animation: trackPulse .26s ease-out;
+        animation: trackPulse .16s ease-out;
     }
 
     .PWrapper .PTabs .PTab .TOptions .Slider {
@@ -2669,9 +2669,20 @@ function S(inner){
       tab._chip=m;
     }
 
+    const isPureToggle = (kind==='toggle' && r.sliderMode!=='Choice');
     tab.addEventListener('mousedown', function(ev){
       ev.preventDefault();
       if(window.__staticColorPickerActive || window.__staticGunPickerActive) return;
+      // Optimistic flip: move the knob the instant it's clicked instead of waiting for the
+      // Lua round-trip + re-render (that round-trip is what felt like a delay). Lua's own
+      // render re-affirms the same state right after; syncRowChrome sees no change and
+      // doesn't re-animate. If Lua ever disagrees, the next render snaps it back.
+      if(isPureToggle && tab._cb){
+        const cb=tab._cb, now=!cb.classList.contains('Checked');
+        cb.classList.toggle('Checked', now);
+        cb.classList.remove('switching'); void cb.offsetWidth; cb.classList.add('switching');
+        setTimeout(function(){ cb.classList.remove('switching'); }, 180);
+      }
       nui('menuAction',{index:Number(tab.dataset.idx)+1});
     });
     return tab;
@@ -3289,7 +3300,7 @@ function S(inner){
           cb.classList.remove('switching');
           void cb.offsetWidth;              // force reflow so the keyframe restarts cleanly
           cb.classList.add('switching');
-          setTimeout(function(){ cb.classList.remove('switching'); }, 260);
+          setTimeout(function(){ cb.classList.remove("switching"); }, 180);
         }
       }
       if(row.sliderMode==='Choice'){
@@ -4171,7 +4182,7 @@ window.addEventListener('load', function(){ nui('uiReady', {}); });
    menu and does NOT see this line, the client is running a cached old copy and no CSS change
    will show up until the NUI cache is cleared. This is the fastest way to tell a stale-cache
    problem apart from a real styling bug. Bump the date tag whenever the file changes. */
-console.log('%c[StaticUI] build 2026-12-12k  (on/off switch animation)', 'color:#1689d4;font-weight:700');
+console.log('%c[StaticUI] build 2026-12-12l  (instant optimistic toggle)', 'color:#1689d4;font-weight:700');
 
 </script>
 </body>
