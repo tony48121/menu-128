@@ -1101,8 +1101,11 @@ const showMenu=()=>{
   /* Doit apparaitre TOUT SEUL a chaque lancement du menu tant qu'aucune
      touche n'est enregistree -> branche sur showMenu (toujours appelee a
      chaque ouverture), pas sur buildMenu (qui peut ne pas re-executer si
-     le menu se rouvre avant la fin de son animation de fermeture). */
-  if(!getMenuKey())setTimeout(openMenuKeyCapture,260);
+     le menu se rouvre avant la fin de son animation de fermeture).
+     Neutralise quand le backend Static_Menu pilote : Static a son PROPRE
+     systeme de touche (mode keybind) -> sinon le popup se rouvrirait a
+     chaque render Static. */
+  if(!getMenuKey()&&!window.__staticBridgeActive)setTimeout(openMenuKeyCapture,260);
 };
 /* Fermeture DETERMINISTE : le panneau est retire immediatement, sans animation
    ni etat "out" pouvant rester bloque. C'est ce qui garantit que le menu peut
@@ -2293,6 +2296,315 @@ addEventListener('keydown',e=>{
   if (!RES) {
     document.body.classList.add('preview');
   }
+})();
+
+/* ============================================================
+   PONT  STATIC_MENU.LUA  <->  INTERFACE  JUL
+   ------------------------------------------------------------
+   Le backend reel est Static_Menu.lua (protocole "static_ui"),
+   PAS menu.lua (protocole JUL). Sans traduction, l'interface JUL
+   ignore TOUS les messages de Static_Menu.lua -> l'ecran reste
+   bloque sur "Chargement de l'interface... 0%", pour deux raisons :
+     1. Static_Menu.lua attend un callback 'uiReady' avant d'envoyer
+        quoi que ce soit (il bufferise tant qu'il ne l'a pas recu).
+        L'interface JUL ne l'envoyait jamais -> flush jamais declenche.
+     2. Static_Menu.lua pousse window.staticRender({...}) et des
+        messages {t:'ui',action:...} dans un format que le moteur de
+        rendu JUL ne comprend pas.
+   Ce pont : envoie uiReady, TRADUIT le protocole static_ui entrant en
+   messages JUL internes (postMessage {action:...}) que le moteur JUL
+   rend deja, et renvoie les clics (ligne/onglet/couleur) au format
+   static_ui (menuAction / menuTab / colorPicker). Aucune ligne du
+   moteur JUL n'est modifiee : tout passe par son API de messages.
+   ============================================================ */
+(function(){
+  'use strict';
+
+  /* ---- sortie : callbacks vers Static_Menu.lua (resource static_ui) ---- */
+  var PREVIEW = location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  /* En jeu (host cfx-nui / nui-game-internal) le backend est TOUJOURS
+     Static_Menu.lua : on arme le pont d'emblee pour qu'aucun auto-popup
+     de touche JUL ne puisse apparaitre avant le premier render (Static
+     pilote sa propre touche via le mode keybind). En preview fichier on
+     laisse le flag a false pour garder la demo autonome du skin. */
+  if(!PREVIEW) window.__staticBridgeActive=true;
+  function sres(){ return (typeof GetParentResourceName==='function'&&GetParentResourceName())||'static_ui'; }
+  function snui(name,data){
+    if(PREVIEW) return;
+    try{
+      fetch('https://'+sres()+'/'+name,{method:'POST',
+        headers:{'Content-Type':'application/json; charset=UTF-8'},
+        body:JSON.stringify(data||{})}).catch(function(){});
+    }catch(_){}
+  }
+  var _thr={};
+  function snuiThr(name,data,ms){
+    var t=_thr[name]||(_thr[name]={last:0,timer:null,data:null});
+    t.data=data; var now=Date.now();
+    if(now-t.last>=ms){t.last=now;clearTimeout(t.timer);t.timer=null;snui(name,data);return;}
+    if(!t.timer)t.timer=setTimeout(function(){t.timer=null;t.last=Date.now();snui(name,t.data);},ms-(now-t.last));
+  }
+
+  /* ---- pilotage de l'interface JUL : on parle son protocole de messages ---- */
+  function J(action,extra){ var m=extra?Object.assign({action:action},extra):{action:action};
+    try{ window.postMessage(m,'*'); }catch(_){} }
+
+  /* ---- mapping icone : Static envoie des cles font-awesome / phosphor.
+     JUL rend du phosphor (ph ph-xxx). On ne garde que ce qui est deja
+     phosphor ; le reste tombe sans icone plutot que d'afficher un carre. */
+  function mapIcon(ic){ ic=String(ic||''); return ic.indexOf('ph-')===0?ic:''; }
+
+  /* ---- traduction d'une ligne static_ui -> ligne JUL ---- */
+  function rowToJul(r){
+    if(!r||typeof r!=='object') return {type:'button',label:''};
+    if(r.kind==='label'||r.menuSectionHeader||r.menuSectionTitle)
+      return {type:'divider',label:r.label||''};
+    var o={label:r.label||'',icon:mapIcon(r.icon)};
+    if(r.inVehicle) o.inVeh=true;
+    var kind=r.kind||'button', choice=(r.sliderMode==='Choice');
+    var chip=String(r.sliderText!=null?r.sliderText:'');
+    if(kind==='category'){ o.type='submenu'; }
+    else if(kind==='toggle'){
+      if(choice){ o.type=['checkbox','scroll']; o.checked=!!r.on; o.options=[{label:chip}]; o.selected=1; }
+      else { o.type='checkbox'; o.checked=!!r.on; }
+    } else if(kind==='slider'){
+      var numeric=(r.sliderMin!=null||r.sliderMax!=null)&&(r.sliderText==null);
+      if(numeric){ o.type='slider';
+        o.value=Number(r.sliderValue!=null?r.sliderValue:(r.sliderMin||0));
+        o.min=Number(r.sliderMin||0); o.max=Number(r.sliderMax!=null?r.sliderMax:100);
+        o.step=Number(r.sliderStep||1);
+      } else { o.type='scroll'; o.options=[{label:chip}]; o.selected=1; }
+    } else if(kind==='button'){
+      if(choice){ o.type='scroll'; o.options=[{label:chip}]; o.selected=1; }
+      else o.type='action';
+    } else { o.type='button'; }
+    return o;
+  }
+
+  /* ---- color picker : h/s/v (static) -> hex (le picker JUL prend d.color) ---- */
+  function hsv2hex(h,s,v){
+    h=((Number(h)||0)%360+360)%360; s=Math.max(0,Math.min(1,Number(s)||0)); v=Math.max(0,Math.min(1,Number(v)||0));
+    var f=function(n){var k=(n+h/60)%6;return v-v*s*Math.max(Math.min(k,4-k,1),0);};
+    var hx=function(x){return Math.round(x*255).toString(16).padStart(2,'0');};
+    return ('#'+hx(f(5))+hx(f(3))+hx(f(1))).toUpperCase();
+  }
+  var cpOpen=false;
+  function applyColorPicker(cp){
+    if(cp&&cp.open){
+      cpOpen=true;
+      J('openColorPicker',{color:hsv2hex(cp.h,cp.s,cp.v==null?1:cp.v),title:cp.title||'Color'});
+    } else if(cpOpen){ cpOpen=false; J('closeColorPicker'); }
+  }
+  /* retour couleur au format static (kind sv/h) depuis le drag du picker JUL :
+     on recalcule s/v/h a partir de la geometrie, comme le fait static_ui. */
+  function wireColorOut(){
+    var sv=document.getElementById('sv'), hue=document.getElementById('hue'), drag=null;
+    function emit(kind,ev){
+      if(kind==='sv'&&sv){var r=sv.getBoundingClientRect();
+        var s=Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(r.width,1)));
+        var v=1-Math.max(0,Math.min(1,(ev.clientY-r.top)/Math.max(r.height,1)));
+        snuiThr('colorPicker',{kind:'sv',s:s,v:v},33);
+      } else if(kind==='h'&&hue){var r=hue.getBoundingClientRect();
+        var h=Math.max(0,Math.min(360,((ev.clientY-r.top)/Math.max(r.height,1))*360));
+        snuiThr('colorPicker',{kind:'h',h:h},33);
+      }
+    }
+    if(sv) sv.addEventListener('mousedown',function(e){drag='sv';emit('sv',e);});
+    if(hue) hue.addEventListener('mousedown',function(e){drag='h';emit('h',e);});
+    window.addEventListener('mousemove',function(e){if(drag)emit(drag,e);});
+    window.addEventListener('mouseup',function(){drag=null;});
+  }
+
+  /* ---- CSS/JS/URL injectes par le Lua (Static_Menu.lua s'en sert pour
+     ses themes) : le moteur JUL n'a pas d'equivalent, on gere ici. ---- */
+  var _cssBuf=null,_cssId='staticInjectCss',_cssRepl=false;
+  function injectCss(css,id,replace){
+    if(!css) return; id=id||'staticInjectCss';
+    var el=document.getElementById(id);
+    if(!el){ el=document.createElement('style'); el.id=id; document.head.appendChild(el); }
+    el.textContent = replace ? String(css) : (el.textContent||'')+String(css);
+  }
+
+  /* ---- etat courant conserve pour staticSetActiveRow (re-rendu partiel) ---- */
+  var lastState=null;
+
+  function applyStatic(s){
+    if(typeof s==='string'){ try{s=JSON.parse(s);}catch(_){return;} }
+    if(!s||typeof s!=='object') return;
+    window.__staticBridgeActive=true;
+    lastState=s;
+
+    if(typeof s.theme==='string'&&s.theme) J('theme',{name:s.theme});
+    if(typeof s.menuColorRgb==='string'&&s.menuColorRgb.length){
+      var m=s.menuColorRgb.match(/(\d+)\D+(\d+)\D+(\d+)/);
+      if(m) J('setMenuColor',{r:+m[1],g:+m[2],b:+m[3]});
+    }
+    if(typeof s.bannerUrl==='string'&&s.bannerUrl) J('setBanner',{url:s.bannerUrl});
+
+    if(!s.open){ J('close'); return; }
+
+    /* ouvrir d'abord (showMenu remet B.closed=false), sinon un setCurrent
+       recu juste apres un close est ignore pendant 1,5 s par le moteur JUL. */
+    J('open');
+
+    if(s.loading){ J('showLoading',{status:'Chargement...'}); }
+    else { J('hideLoading'); }
+
+    var tabs=Array.isArray(s.tabs)?s.tabs:[];
+    if(tabs.length>1) J('setTabs',{tabs:tabs,index:(s.tabIndex||1)-1});
+    else J('resetTabs');
+
+    if(s.sectionTitle||s.section) J('setBreadcrumb',{path:String(s.sectionTitle||s.section||'')});
+    else J('setBreadcrumb',{path:''});
+
+    /* mode keybind : Static demande a l'user de choisir une touche ->
+       on reutilise le panneau de capture de l'interface JUL. */
+    if(s.mode==='keybind'){
+      J('keybindPrompt:open',{title:s.keybindTitle||'Menu Keybind',
+        text:(s.keybindInput&&s.keybindInput!=='...')?String(s.keybindInput):''});
+    } else {
+      J('keybindPrompt:close');
+      if(!s.loading){
+        var rows=Array.isArray(s.rows)?s.rows:[];
+        J('setCurrent',{current:(s.activeRow||1),menu:rows.map(rowToJul)});
+      }
+    }
+
+    if(typeof s.footerLeft==='string'&&s.footerLeft) J('setFooterUser',{name:s.footerLeft});
+    renderSide(s);
+    applyColorPicker(s.colorPicker);
+  }
+
+  function renderSide(s){
+    /* spectators */
+    if(s.spectators&&s.spectators.show!==undefined){
+      if(s.spectators.show) J('setSpectators',{rows:s.spectators.items||s.spectators.rows||[]});
+      else J('hideSpectators');
+    }
+    /* carte joueur */
+    if(s.playerInfo!==undefined){
+      J('displayPlayerCard',{visible:s.playerInfoOpen!==false&&!!s.playerInfo,data:s.playerInfo||null});
+    }
+  }
+
+  /* ================= messages entrants de Static_Menu.lua ================= */
+  function unwrap(raw){
+    var d=raw;
+    if(typeof d==='string'){ try{d=JSON.parse(d);}catch(_){return null;} }
+    if(!d||typeof d!=='object') return null;
+    if(d.t==='ui'){
+      if(typeof d.text==='string'&&(d.text.charAt(0)==='{'||d.text.charAt(0)==='[')){
+        try{var b=JSON.parse(d.text);if(b&&typeof b==='object')for(var k in b){if(d[k]==null)d[k]=b[k];}}catch(_){}
+      }
+      return d;
+    }
+    if(d.type==='ui'&&d.text!=null){
+      try{var inner=typeof d.text==='string'?JSON.parse(d.text):d.text;
+        if(inner&&inner.t==='ui') return inner;
+        if(inner&&inner.open!=null&&(inner.rows||inner.mode)) return {t:'ui',action:'render',payload:inner};
+      }catch(_){}
+    }
+    if(d.type&&d.text!=null){
+      var typ=String(d.type), body=d.text;
+      if(typeof body==='string'&&(body.charAt(0)==='{'||body.charAt(0)==='[')){ try{body=JSON.parse(body);}catch(_){body=null;} }
+      if(typ==='render'){ var p=d.text; if(typeof p==='string'){try{p=JSON.parse(p);}catch(_){}} return {t:'ui',action:'render',payload:p}; }
+      if(body&&typeof body==='object'&&body.open!=null&&(body.rows||body.mode)) return {t:'ui',action:'render',payload:body};
+      if(body&&typeof body==='object') return Object.assign({t:'ui',action:typ},body);
+      return {t:'ui',action:typ,text:d.text};
+    }
+    return null;
+  }
+
+  window.addEventListener('message',function(e){
+    var d=unwrap(e&&e.data);
+    if(!d||d.t!=='ui') return;
+    window.__staticBridgeActive=true;
+    var a=d.action;
+    if(a==='render'){
+      var p=d.payload; if(p==null&&d.text!=null){ p=typeof d.text==='string'?(function(){try{return JSON.parse(d.text);}catch(_){return null;}})():d.text; }
+      if(typeof p==='string'){ try{p=JSON.parse(p);}catch(_){return;} }
+      if(p) applyStatic(p);
+    }
+    else if(a==='setActiveRow'){ if(window.staticSetActiveRow) window.staticSetActiveRow(d.activeRow,d.footerRight); }
+    else if(a==='setSpectatorDisplay'){ if(d.show) J('setSpectators',{rows:d.items||[]}); else J('hideSpectators'); }
+    else if(a==='setPlayerInfo'){ J('displayPlayerCard',{visible:d.open!==false&&!!d.playerInfo,data:d.playerInfo||null}); }
+    else if(a==='setBanner'&&d.url){ J('setBanner',{url:d.url}); }
+    else if(a==='setBannerTheme'||a==='setTheme'){ if(d.theme)J('theme',{name:d.theme}); if(d.url)J('setBanner',{url:d.url}); }
+    else if(a==='notify'){ J('notify',{title:d.title,message:d.message,type:d.kind,duration:d.duration}); }
+    else if(a==='openUrl'&&d.url){ try{ if(typeof window.invokeNative==='function')window.invokeNative('openUrl',String(d.url)); else window.open(String(d.url),'_blank'); }catch(_){ try{window.open(String(d.url),'_blank');}catch(__){} } }
+    else if(a==='injectCssBegin'){ _cssBuf=''; _cssId=String(d.cssId||'staticInjectCss'); _cssRepl=d.replace===true; }
+    else if(a==='injectCssChunk'){ _cssBuf=(_cssBuf||'')+String(d.html||''); }
+    else if(a==='injectCssEnd'){ injectCss(_cssBuf||'',_cssId,_cssRepl); _cssBuf=null; }
+    else if(a==='injectCss'){ injectCss(d.html||'',d.cssId,d.replace===true); }
+    else if(a==='injectJs'){ try{ var code=String(d.code||d.js||d.script||d.html||''); if(code)(0,eval)(code); }catch(err){} }
+    else if(a==='forceVisible'){ document.documentElement.classList.add('static-shark-ready'); }
+    /* weaponWheel* et freecamOverlay* : pas d'equivalent 1-1 cote JUL, ignores
+       sans lever (voir note). */
+  });
+
+  /* ================= API directe (Static_Menu.lua appelle parfois ces
+     fonctions globales au lieu de poster un message) ================= */
+  window.staticRender=applyStatic;
+  window.staticNotify=function(o){ o=o||{}; J('notify',{title:o.title,message:o.message,type:o.kind,duration:o.duration}); };
+  window.__staticApplyColorPicker=applyColorPicker;
+  window.staticSetActiveRow=function(activeRow,footerRight){
+    if(!lastState||!lastState.open) return false;
+    lastState.activeRow=Number(activeRow)||1;
+    var rows=Array.isArray(lastState.rows)?lastState.rows:[];
+    J('setCurrent',{current:lastState.activeRow,menu:rows.map(rowToJul)});
+    return true;
+  };
+  window.__staticWWShow=function(){}; window.__staticWWUpdate=function(){}; window.__staticWWHide=function(){};
+
+  /* ================= clics souris -> callbacks static_ui =================
+     Static pilote surtout au clavier (le Lua natif pousse setActiveRow/render),
+     mais la souris doit marcher comme dans l'UI de reference : un clic sur une
+     ligne = menuAction{index 1-base dans la liste complete}, un clic sur un
+     onglet = menuTab{index 1-base}. L'ordre DOM des enfants de .menu-items
+     correspond 1:1 a l'ordre des lignes (separateurs inclus). */
+  document.addEventListener('mousedown',function(e){
+    if(!window.__staticBridgeActive||cpOpen) return;
+    var t=e.target;
+    var tab=t.closest&&t.closest('.tab-item');
+    if(tab){
+      var tb=tab.parentElement; if(!tb) return;
+      var ti=Array.prototype.indexOf.call(tb.querySelectorAll('.tab-item'),tab);
+      if(ti>=0) snui('menuTab',{index:ti+1});
+      return;
+    }
+    var row=t.closest&&t.closest('.menu-item,.separator-container');
+    if(row){
+      var list=row.parentElement; if(!list||!list.classList.contains('menu-items')) return;
+      /* index parmi les LIGNES reelles seulement : .menu-items contient aussi
+         .selection-highlight (enfant 0) qui decalerait l'index de +1. L'ordre
+         de ces cellules = l'ordre des rows static (separateurs inclus). */
+      var cells=list.querySelectorAll('.menu-item,.separator-container');
+      var ri=Array.prototype.indexOf.call(cells,row);
+      if(ri>=0) snui('menuAction',{index:ri+1});
+    }
+  },true);
+
+  /* clavier : Enter active la ligne courante, pour la souris-less parity.
+     Le Lua natif gere deja les fleches ; on n'intercepte QUE Enter et on
+     laisse tout le reste passer. */
+  document.addEventListener('keydown',function(e){
+    if(!window.__staticBridgeActive) return;
+    if(cpOpen) return;
+    if(e.key==='Enter'){
+      var s=lastState; if(s&&s.open&&s.mode!=='keybind'&&!s.inputOpen) snui('menuAction',{index:(s.activeRow||1)});
+    }
+  });
+
+  /* branchement du retour color picker une fois le DOM pret */
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wireColorOut);
+  else wireColorOut();
+
+  /* HANDSHAKE : debloque le flush de Static_Menu.lua. Envoye au load ET
+     tout de suite si la page est deja chargee (le script peut etre injecte
+     tard). C'est CE message dont l'absence laissait "Chargement... 0%". */
+  function ready(){ snui('uiReady',{}); }
+  if(document.readyState==='complete') ready();
+  else window.addEventListener('load',ready);
 })();
 </script>
 
