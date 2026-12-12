@@ -849,9 +849,6 @@ function buildMenu(){
   who.append(logo,brand,keyBtn);
   foot.append(who,cnt);
   B.keyBtn=keyBtn;updateMenuKeyBtn();
-  /* "au lancement du menu" : tant qu'aucune touche n'est enregistree, on
-     propose tout de suite la capture -> sinon rien ne l'affiche jamais. */
-  if(!getMenuKey())setTimeout(openMenuKeyCapture,220);
   /* trois blocs distincts : en-tete (banniere + onglets), liste, pied */
   const tabsBar=$('div','menu-tabs-bar');
   const head=$('div','menu-head');head.append(ban,crumb,tabsBar,tabs);
