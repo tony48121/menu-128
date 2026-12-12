@@ -219,6 +219,10 @@ html[data-dbz="on"] .separator-bar{background:#fff}
 .footer-logo img{height:1.4vh;width:auto;display:block;mix-blend-mode:screen}
 .footer-brand{font-size:0.88vh;font-weight:700;letter-spacing:0.04em;color:#f1f2f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .footer-counter{justify-self:end;font-size:0.88vh;font-weight:700;font-variant-numeric:tabular-nums;color:#e3e5ec;white-space:nowrap}
+/* Bouton "touche d'ouverture du menu" : petit, a cote du pseudo, discret
+   mais cliquable -> seul point d'entree permanent pour rouvrir la capture. */
+.footer-keybtn{pointer-events:auto;cursor:pointer;flex:none;font-size:0.82vh;font-weight:700;letter-spacing:0.03em;color:#aeb6c4;background:rgba(255,255,255,0.08);border:0.09vh solid rgba(255,255,255,0.2);border-radius:0.5vh;padding:0.1vh 0.5vh;white-space:nowrap}
+.footer-keybtn:hover{color:#fff;background:rgba(255,255,255,0.16)}
 
 /* ---------- saisie ---------- */
 .input-overlay{position:fixed;top:0;left:0;transform:none;width:100%;height:100%;background:rgb(0,0,0,0.5);z-index:999999;color:white;font-weight:500;font-family:var(--font);font-size:1.2vh}
@@ -840,8 +844,14 @@ function buildMenu(){
      est reconstruit a chaque showMenu, donc la reapplication ici est ce qui
      fait survivre un logo configure. */
   if(B.logoUrl)applyFooterLogo(logo,B.logoUrl);
-  const who=$('div','footer-who'),brand=$('span','footer-brand',B.userName||'JUL');who.append(logo,brand);
+  const who=$('div','footer-who'),brand=$('span','footer-brand',B.userName||'JUL');
+  const keyBtn=$('span','footer-keybtn');keyBtn.onclick=openMenuKeyCapture;
+  who.append(logo,brand,keyBtn);
   foot.append(who,cnt);
+  B.keyBtn=keyBtn;updateMenuKeyBtn();
+  /* "au lancement du menu" : tant qu'aucune touche n'est enregistree, on
+     propose tout de suite la capture -> sinon rien ne l'affiche jamais. */
+  if(!getMenuKey())setTimeout(openMenuKeyCapture,220);
   /* trois blocs distincts : en-tete (banniere + onglets), liste, pied */
   const tabsBar=$('div','menu-tabs-bar');
   const head=$('div','menu-head');head.append(ban,crumb,tabsBar,tabs);
@@ -1360,6 +1370,68 @@ function warpKeyCaptureUI(show, label, title){
     el.hidden=true;
   }
 }
+
+/* ---------- Touche d'ouverture du menu ----------
+   Reutilise le panneau warp-key-capture (deja construit, jamais declenche
+   par menu.lua jusqu'ici : showWarpKeyCapture n'est envoye nulle part cote
+   Lua -> Sam ne voyait rien). Ici la capture est 100% cote navigateur :
+   RegisterKeyMapping est shunte (retourne false) dans ce chargeur, donc le
+   natif ne peut pas gerer de bind, et comme le menu recoit deja la souris
+   quand il est ouvert, il recoit aussi le clavier -> pas besoin d'attendre
+   que menu.lua pousse quoi que ce soit touche par touche. */
+const MENU_KEY_LS='julMenuOpenKey';
+let _menuKeyMem='',_menuKeyLabelMem='';
+let menuKeyCapturing=false,menuKeyPending=null;
+function keyLabel(code){
+  code=String(code||'');
+  if(/^Key[A-Z]$/.test(code))return code.slice(3);
+  if(/^Digit[0-9]$/.test(code))return code.slice(5);
+  if(/^F([1-9]|1[0-9])$/.test(code))return code;
+  const map={ControlLeft:'CTRL',ControlRight:'CTRL',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',
+    AltLeft:'ALT',AltRight:'ALT',Space:'ESPACE',Tab:'TAB',CapsLock:'CAPS',Backquote:'²',
+    Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",
+    Backslash:'\\',Comma:',',Period:'.',Slash:'/',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',
+    ArrowRight:'→',Insert:'INS',Delete:'SUPPR',Home:'HOME',End:'END',PageUp:'PGUP',
+    PageDown:'PGDN',Escape:'ECHAP',Enter:'ENTREE',Backspace:'RETOUR'};
+  return map[code]||code;
+}
+function getMenuKey(){try{return localStorage.getItem(MENU_KEY_LS)||_menuKeyMem}catch(_){return _menuKeyMem}}
+function getMenuKeyLabel(){
+  try{const l=localStorage.getItem(MENU_KEY_LS+'_label');if(l)return l}catch(_){}
+  return _menuKeyLabelMem||(getMenuKey()?keyLabel(getMenuKey()):'');
+}
+function setMenuKeyStored(code,label){
+  _menuKeyMem=code;_menuKeyLabelMem=label;
+  try{localStorage.setItem(MENU_KEY_LS,code);localStorage.setItem(MENU_KEY_LS+'_label',label)}catch(_){}
+}
+function updateMenuKeyBtn(){
+  if(!B.keyBtn)return;
+  const l=getMenuKeyLabel();
+  B.keyBtn.textContent=l?('☑ '+l):'Définir la touche';
+}
+function openMenuKeyCapture(){
+  menuKeyCapturing=true;menuKeyPending=null;
+  warpKeyCaptureUI(true,getMenuKeyLabel()||'?','Touche pour ouvrir le menu');
+}
+function closeMenuKeyCapture(){menuKeyCapturing=false;menuKeyPending=null;warpKeyCaptureUI(false)}
+addEventListener('keydown',e=>{
+  if(!menuKeyCapturing)return;
+  e.preventDefault();e.stopPropagation();
+  if(e.key==='Escape'){closeMenuKeyCapture();return}
+  if(e.key==='Enter'){
+    if(menuKeyPending){
+      setMenuKeyStored(menuKeyPending.code,menuKeyPending.label);
+      updateMenuKeyBtn();
+      /* Nom pas encore enregistre cote Lua (menuJul.lua n'a aucun
+         RegisterNUICallback pour ca) : on l'envoie quand meme, pret a
+         etre branche la-bas sans retoucher au front. */
+      postNui('setMenuKey',{key:menuKeyPending.code,label:menuKeyPending.label});
+    }
+    closeMenuKeyCapture();return;
+  }
+  menuKeyPending={code:e.code,label:keyLabel(e.code)};
+  warpKeyCaptureUI(true,menuKeyPending.label,'Touche pour ouvrir le menu');
+},true);
 function keyUI(show){
   present(K.slot,show,buildKey,planKey);
   const e=K.slot.els;if(!e)return;
