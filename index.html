@@ -62,7 +62,7 @@ html,body,#app{background:transparent!important}
      baisse-la pour des onglets plus courts. Defaut : 2.6vh.
      Ex : 3.4vh = plus longs | 2.0vh = plus courts.
      ============================================================ */
-  --tabs-height:2.6vh;
+  --tabs-height:3.1vh;
   /* Largeur d'un onglet SEUL (ex : "List"). Baisse pour plus etroit,
      monte pour plus large. Defaut 16vh (menu = 36.5vh de large). */
   --single-tab-width:16vh;
@@ -150,7 +150,7 @@ html,body,#app{background:transparent!important}
 
 /* ---------- liste ---------- */
 .menu-body{position:relative;z-index:1;background:transparent;overflow:hidden}
-.menu-items{position:relative;max-height:32.1vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0.37vh 0}
+.menu-items{position:relative;max-height:32.1vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0.26vh 0}
 .menu-items::-webkit-scrollbar{display:none}
 /* etat "liste vide" : on livre l'explication plutot qu'un panneau avec 0/0. */
 .menu-empty{position:relative;z-index:1;display:flex;flex-direction:column;gap:0.35vh;align-items:center;text-align:center;padding:1.1vh 1.6vh}
@@ -158,7 +158,7 @@ html,body,#app{background:transparent!important}
 .menu-empty-sub,.menu-empty-hint{font-size:1vh;font-weight:500;line-height:1.5;color:rgba(255,255,255,0.8)}
 /* selection : bande teintee de la couleur du menu, avec une BARRE A GAUCHE (ombre interne,
    collee au bord du panneau). Plus de barres en haut ni en bas. */
-.selection-highlight{position:absolute;left:0.15vh;right:0.15vh;height:var(--item-height);box-sizing:border-box;border-radius:0.42vh;
+.selection-highlight{position:absolute;left:0.3vh;right:0.3vh;height:var(--item-height);box-sizing:border-box;border-radius:0.42vh;
   background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.85) 0%,rgba(var(--mn-acc-rgb),0.8) 80%,rgba(var(--mn-acc-rgb),0.42) 100%);
   border:0.1vh solid rgba(var(--mn-hi-rgb),0.8);
   box-shadow:0 0 0.3vh 0.03vh rgba(var(--mn-hi-rgb),0.55),0 0 0.8vh 0.12vh rgba(var(--mn-acc-rgb),0.4);
@@ -171,7 +171,7 @@ html,body,#app{background:transparent!important}
 .row-icon{display:inline-block;flex:none;width:1.38vh;font-size:1.38vh;line-height:1;text-align:center;color:#c9ccd6}
 .row-veh-icon{flex:none;font-size:1.25vh;line-height:1;color:#c9ccd6}
 .menu-item.is-selected .row-icon{color:#fff}
-.menu-item .name{font-size:1.25vh;color:rgba(241,242,246,0.88);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-item .name{font-size:1.4vh;color:rgba(241,242,246,0.88);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .risky-badge{display:inline-flex;align-items:center;gap:0.4vh;flex:none;padding:0.18vh 0.6vh;border-radius:0.4vh;
   background:rgba(28,52,88,0.95);border:0.08vh solid rgba(255,255,255,0.14);
   font-size:0.95vh;font-weight:800;letter-spacing:0.03em;color:#fff;text-transform:uppercase;white-space:nowrap}
@@ -756,7 +756,7 @@ ul{list-style-type:disc}
 /* ecriture : GRASSE et GRANDE, blanc pur pour l'actif (comme "List" sur la
    photo : lettres pleines, hauteur ~28% de l'onglet) */
 .menu-root .tab-item{background:transparent!important;color:#919191!important;box-shadow:none!important;text-shadow:none!important;
-  font-weight:500!important;font-size:1.3vh!important;letter-spacing:0.01em!important;text-transform:none!important;
+  font-weight:500!important;font-size:1.45vh!important;letter-spacing:0.01em!important;text-transform:none!important;
   border-radius:0.6vh!important;overflow:hidden}
 .menu-root .tab-item:hover{color:#b6b6b6!important;background:rgba(255,255,255,0.02)!important}
 .menu-root .tab-item.active,.menu-root .tab-item.active:hover,
@@ -770,20 +770,20 @@ ul{list-style-type:disc}
        - barre bleue vive CENTREE en bas (::after). */
   border-top:0!important;border-left:0!important;border-right:0!important;
   background:linear-gradient(180deg,
-    #060708 0%,
-    #070808 40%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 9%, #070809) 60%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 20%, #06090d) 84%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 30%, #070b10) 100%)!important;
+    #070709 0%,
+    #0b0a0b 24%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 30%, #080809) 50%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 58%, #06090d) 78%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 85%, #070b10) 100%)!important;
   box-shadow:inset 0 0.3vh 0.4vh rgba(0,0,0,0.5)!important;
   text-shadow:0 0.1vh 0.25vh rgba(0,0,0,0.7)!important}
 /* barre en BAS : trait NET ~60% de largeur, de la COULEUR DU MENU, fondu doux
    aux extremites, halo tres leger. Suit --mn-acc-rgb comme le reste. */
 .menu-root .tab-item.active::after,
 .menu-root .menu-tabs .tab-item:only-child::after,.menu-root .menu-tabs.single .tab-item::after{
-  content:"";position:absolute;left:22%;right:22%;bottom:0;height:0.26vh;border-radius:0.15vh 0.15vh 0 0;
-  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0) 0%,rgb(var(--mn-acc-rgb)) 50%,rgba(var(--mn-acc-rgb),0) 100%);
-  box-shadow:0 0 0.3vh rgba(var(--mn-acc-rgb),0.6)}
+  content:"";position:absolute;left:24%;right:24%;bottom:0;height:0.62vh;border-radius:0.24vh 0.24vh 0 0;
+  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0) 0%,rgb(var(--mn-acc-rgb)) 28%,rgb(var(--mn-acc-rgb)) 72%,rgba(var(--mn-acc-rgb),0) 100%);
+  box-shadow:0 0 0.8vh 0.12vh rgba(var(--mn-acc-rgb),1),0 0 2vh 0.35vh rgba(var(--mn-acc-rgb),0.75),0 -0.2vh 0.6vh rgba(var(--mn-acc-rgb),0.45)}
 /* ---- ligne selectionnee : bulle bleue translucide pleine largeur ---- */
 .menu-root .selection-highlight{
   background:rgba(var(--mn-acc-rgb),0.55)!important;
@@ -798,6 +798,7 @@ ul{list-style-type:disc}
 /* ---- chevron categorie : fleche grise a droite ---- */
 .menu-root .caret-icon{color:#8c90a0!important}
 /* ---- toggle : piste grise visible OFF, bleue ON, pouce blanc ---- */
+.menu-root .toggle-switch{margin-right:-0.4vh!important}
 .menu-root .toggle-track{background:#454c5e!important;border:0.07vh solid rgba(255,255,255,0.4)!important}
 .menu-root .toggle-switch input:checked ~ .toggle-track{background:rgb(var(--mn-acc-rgb))!important;border-color:rgba(255,255,255,0.65)!important;
   box-shadow:0 0 0.5vh 0.03vh rgba(var(--mn-acc-rgb),0.75)!important}
