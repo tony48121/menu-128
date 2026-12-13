@@ -743,7 +743,7 @@ ul{list-style-type:disc}
      texte       = casse NORMALE, actif blanc / inactif gris moyen #70747e
    Pas de liseré en haut : le haut de l'onglet est sombre. ---- */
 .menu-root .menu-tabs-bar{background:transparent!important;height:0!important}
-.menu-root .menu-tabs{margin-top:0.16vh!important;
+.menu-root .menu-tabs{margin-top:0.3vh!important;
   /* coins HAUT de la barre d'onglets arrondis (demande : les deux coins du
      haut des onglets ronds). overflow:hidden deja present -> le trait bleu et
      les onglets sont rognes a ces coins. Banniere non touchee. */
@@ -752,7 +752,10 @@ ul{list-style-type:disc}
    transform:scale garde toutes les proportions (onglets, texte, dégradés,
    barre du bas) identiques, juste plus grandes. Ancré en haut-gauche pour
    ne pas décaler la position du menu à l'écran. ---- */
-.menu-root{transform:scale(1.15)!important;transform-origin:top left!important}
+.menu-root{transform:scale(1.15)!important;transform-origin:top left!important;
+  /* ombre portee derriere tout le menu (suit la forme des blocs banniere/
+     onglets/liste/pied grace a drop-shadow) */
+  filter:drop-shadow(0 0.7vh 1.4vh rgba(0,0,0,0.6)) drop-shadow(0 0.2vh 0.5vh rgba(0,0,0,0.5))!important}
 /* ecriture : GRASSE et GRANDE, blanc pur pour l'actif (comme "List" sur la
    photo : lettres pleines, hauteur ~28% de l'onglet) */
 .menu-root .tab-item{background:transparent!important;color:#919191!important;box-shadow:none!important;text-shadow:none!important;
