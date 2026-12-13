@@ -172,6 +172,10 @@ html,body,#app{background:transparent!important}
 .row-veh-icon{flex:none;font-size:1.25vh;line-height:1;color:#c9ccd6}
 .menu-item.is-selected .row-icon{color:#fff}
 .menu-item .name{font-size:1.4vh;color:rgba(241,242,246,0.88);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-item .item-label{display:flex;align-items:center;gap:0.9vh;min-width:0}
+.cat-icon{flex:none;width:1.7vh;height:1.7vh;display:flex;align-items:center;justify-content:center;color:rgba(241,242,246,0.72)}
+.cat-icon svg{width:100%;height:100%;display:block}
+.menu-item.is-selected .cat-icon{color:#fff}
 .risky-badge{display:inline-flex;align-items:center;gap:0.4vh;flex:none;padding:0.18vh 0.6vh;border-radius:0.4vh;
   background:rgba(28,52,88,0.95);border:0.08vh solid rgba(255,255,255,0.14);
   font-size:0.95vh;font-weight:800;letter-spacing:0.03em;color:#fff;text-transform:uppercase;white-space:nowrap}
@@ -867,13 +871,7 @@ ul{list-style-type:disc}
     <button id="cpDone" type="button" onclick="window.__cpClose&&window.__cpClose()" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(var(--accent-rgb),0.55);background:rgba(var(--accent-rgb),0.2);color:#fff;cursor:pointer;font:inherit;pointer-events:auto">Fermer</button>
   </div>
 </div>
-  <div id="warp-key-capture" class="warp-key-capture" hidden>
-    <div class="warp-key-capture-box">
-      <div class="warp-key-capture-title" id="warp-key-capture-title">Touche</div>
-      <div class="warp-key-capture-square" id="warp-key-capture-square">?</div>
-      <div class="warp-key-capture-hint">Appuie sur une touche, Entrée pour confirmer</div>
-    </div>
-  </div>
+  <!-- interface "touche pour ouvrir le menu" supprimee -->
 <script>
 (()=>{
 console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, setData, key, keybinds, loading, theme)');
@@ -1004,8 +1002,8 @@ function buildMenu(){
      est reconstruit a chaque showMenu, donc la reapplication ici est ce qui
      fait survivre un logo configure. */
   if(B.logoUrl)applyFooterLogo(logo,B.logoUrl);
-  const who=$('div','footer-who'),brand=$('span','footer-brand',B.userName||'JUL');
-  const keyBtn=$('span','footer-keybtn');keyBtn.onclick=openMenuKeyCapture;
+  const who=$('div','footer-who'),brand=$('span','footer-brand','Jul');
+  const keyBtn=$('span','footer-keybtn');/* clic desactive : interface supprimee */
   who.append(logo,brand,keyBtn);
   foot.append(who,cnt);
   B.keyBtn=keyBtn;updateMenuKeyBtn();
@@ -1110,6 +1108,25 @@ function renderCrumb(){
   B.root.style.setProperty('--crumb-h',document.documentElement.dataset.title==='on'?'3vh':'0vh');
 }
 const comp=h=>{const d=$('div','component');d.innerHTML=h;return d};
+const CAT_ICONS={
+  'self':'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.4-5.6 7-5.6s7 2 7 5.6"/>',
+  'online':'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
+  'server':'<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M6.5 7.5h.01M6.5 16.5h.01"/>',
+  'lifetime':'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>',
+  'weapons / combat':'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/>',
+  'weapons':'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/>',
+  'vehicle':'<path d="M3 13l1.8-4.6A2 2 0 0 1 6.7 7h10.6a2 2 0 0 1 1.9 1.4L21 13v4a1 1 0 0 1-1 1h-1.2a2 2 0 0 1-3.6 0H8.8a2 2 0 0 1-3.6 0H4a1 1 0 0 1-1-1z"/><path d="M7.5 16h.01M16.5 16h.01"/>',
+  'triggers':'<path d="M13 2.5 4.5 14H11l-1 7.5L19.5 10H13z"/>',
+  'miscellaneous':'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  'settings':'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/>',
+  'search':'<circle cx="11" cy="11" r="6.6"/><path d="M20.5 20.5l-4.2-4.2"/>'
+};
+function catIconSvg(label){
+  const k=String(label||'').trim().toLowerCase();
+  const p=CAT_ICONS[k];
+  if(!p)return '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
 function mkRow(o){
   if(o.type=='divider'){const d=$('div','separator-container');d.append($('div','separator-bar'),$('div','separator-text'),$('div','separator-bar'));return d}
   const r=$('div','menu-item'),lab=$('div','item-label'),cc=$('div','components-container');
@@ -1139,6 +1156,9 @@ function patchRow(r,o,i){
   if(o.type=='divider'){r.children[1].textContent=o.label??'';return}
   r.classList.toggle('is-selected',B.cur===i);
   const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
+  {const lab=nm.parentElement;let ci=lab.querySelector('.cat-icon');const svg=catIconSvg(o.label);
+   if(svg){if(!ci){ci=document.createElement('span');ci.className='cat-icon';lab.insertBefore(ci,lab.firstChild)}ci.innerHTML=svg}
+   else if(ci){ci.remove()}}
   const bd=r.querySelector('.risky-badge span');if(bd&&o.badge)bd.textContent=String(o.badge);
   const sv=r.querySelector('.slider-val');if(sv)sv.textContent=(o.value==null?'':String(o.value).replace('.','x'));
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;
@@ -1265,7 +1285,7 @@ const showMenu=()=>{
      Neutralise quand le backend Static_Menu pilote : Static a son PROPRE
      systeme de touche (mode keybind) -> sinon le popup se rouvrirait a
      chaque render Static. */
-  if(!getMenuKey()&&!window.__staticBridgeActive)setTimeout(openMenuKeyCapture,260);
+  /* auto-ouverture de la capture de touche supprimee */
 };
 /* Fermeture DETERMINISTE : le panneau est retire immediatement, sans animation
    ni etat "out" pouvant rester bloque. C'est ce qui garantit que le menu peut
@@ -1525,17 +1545,9 @@ const planKey=(e,out)=>[
                   :[{opacity:0,transform:'translateY(10px) scale(.98)'},{opacity:1,transform:'none'}],
     {duration:out?200:280,easing:out?E_IN:'cubic-bezier(.2,.9,.3,1)',fill:out?'forwards':'none'})];
 function warpKeyCaptureUI(show, label, title){
+  /* interface supprimee : ne s'affiche plus jamais, quel que soit l'appel */
   const el=document.getElementById('warp-key-capture');
-  const sq=document.getElementById('warp-key-capture-square');
-  const tt=document.getElementById('warp-key-capture-title');
-  if(!el||!sq)return;
-  if(show){
-    sq.textContent=String(label||'?');
-    if(tt) tt.textContent=String(title||'Touche');
-    el.hidden=false;
-  } else {
-    el.hidden=true;
-  }
+  if(el) el.hidden=true;
 }
 
 /* ---------- Touche d'ouverture du menu ----------
@@ -1577,12 +1589,8 @@ function updateMenuKeyBtn(){
   B.keyBtn.textContent=l?('☑ '+l):'Définir la touche';
 }
 function openMenuKeyCapture(){
+  /* interface supprimee : ne fait plus rien */
   menuKeyPending=null;menuKeyCapturing=false;
-  warpKeyCaptureUI(true,getMenuKeyLabel()||'?','Touche pour ouvrir le menu');
-  /* arme la capture un peu apres l'affichage : sinon la touche qui vient
-     d'ouvrir le menu (encore en train de "retomber") se fait avaler comme
-     si c'etait la nouvelle touche choisie. */
-  setTimeout(()=>{menuKeyCapturing=true},180);
 }
 function closeMenuKeyCapture(){menuKeyCapturing=false;menuKeyPending=null;warpKeyCaptureUI(false)}
 addEventListener('keydown',e=>{
@@ -2067,7 +2075,7 @@ addEventListener('message',e=>{
     case 'setFooterUser':
       /* Nom affiche en bas a gauche du pied (JUL par defaut). */
       B.userName=String(d.name).slice(0,32);
-      if(live()&&B.brandEl)B.brandEl.textContent=B.userName||'JUL';break;
+      if(live()&&B.brandEl)B.brandEl.textContent='Jul';break;
     case 'setFooterLogo':{
       if(!d.url)break;
       B.logoUrl=String(d.url);
