@@ -176,7 +176,7 @@ html,body,#app{background:transparent!important}
   background:rgba(28,52,88,0.95);border:0.08vh solid rgba(255,255,255,0.14);
   font-size:0.95vh;font-weight:800;letter-spacing:0.03em;color:#fff;text-transform:uppercase;white-space:nowrap}
 .risky-badge svg{width:1.05vh;height:1.05vh;flex:none;fill:#ff5a36}
-.slider-val{flex:none;width:3.15vh;text-align:right;color:#6f7280;font-size:1.07vh;font-variant-numeric:tabular-nums}
+.slider-val{flex:none;min-width:3.15vh;text-align:left;margin-left:0.6vh;color:#6f7280;font-size:1.07vh;font-variant-numeric:tabular-nums}
 .components-container{display:flex;align-items:center;gap:1vh;flex-shrink:0}
 .component{display:flex;align-items:center;gap:1vh}
 .caret-icon{display:flex;align-items:center;color:#8c90a0}
@@ -194,7 +194,7 @@ html,body,#app{background:transparent!important}
 .toggle-switch input:checked ~ .toggle-track .toggle-thumb{transform:translateX(1.3vh);background:#fff}
 
 /* ---------- curseur ---------- */
-.range-component{position:relative;width:8.5vh;height:1.6vh;display:flex;align-items:center}
+.range-component{position:relative;width:6vh;height:1.6vh;display:flex;align-items:center}
 .range-track{position:absolute;left:0;width:100%;height:0.28vh;background:rgba(255,255,255,0.16);border-radius:0.2vh;z-index:1}
 .range-fill{position:absolute;left:0;height:0.28vh;background:rgba(255,255,255,0.75);border-radius:0.2vh;z-index:2;pointer-events:none}
 .range-component input[type="range"]{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:0.28vh;background:transparent;outline:none;margin:0;padding:0;cursor:pointer;z-index:3}
@@ -806,7 +806,7 @@ ul{list-style-type:disc}
 /* ---- slider : piste grise, remplissage bleu, pouce rond blanc ---- */
 .menu-root .range-track{background:#454c5e!important;border:0.055vh solid rgba(255,255,255,0.35)!important;height:0.34vh!important}
 .menu-root .range-fill{background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.75) 0%,rgb(var(--mn-acc-rgb)) 100%)!important;height:0.34vh!important;box-shadow:0 0 0.3vh rgba(var(--mn-acc-rgb),0.4)!important}
-.menu-root .range-component input[type="range"]::-webkit-slider-thumb{width:0.9vh!important;height:0.9vh!important;border-radius:50%!important;background:#fff!important;border:0.04vh solid rgba(255,255,255,0.9)!important;margin-top:-0.3vh!important;box-shadow:0 0 0.3vh rgba(var(--mn-acc-rgb),0.6)!important}
+.menu-root .range-component input[type="range"]::-webkit-slider-thumb{width:0.9vh!important;height:0.9vh!important;border-radius:50%!important;background:#fff!important;border:0.04vh solid rgba(255,255,255,0.9)!important;margin-top:-0.18vh!important;box-shadow:0 0 0.3vh rgba(var(--mn-acc-rgb),0.6)!important}
 .menu-root .range-component input[type="range"]::-moz-range-thumb{width:0.9vh!important;height:0.9vh!important;border-radius:50%!important;background:#fff!important;border:0.04vh solid rgba(255,255,255,0.9)!important}
 /* ---- valeur "- VALUE -" : gris clair, tirets attenues ---- */
 .menu-root .scroll-value{color:rgba(255,255,255,0.78)!important;font-weight:600!important;letter-spacing:0.06em!important}
@@ -1119,7 +1119,7 @@ function mkRow(o){
     else if(t==='color')cc.append(comp('<span class="swatch"></span>'));
     else if(t==='checkbox'){const c=comp('<i class="ph ph-car row-veh-icon" style="display:none"></i><label class="toggle-switch"><input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
       c.querySelector('input').onchange=e=>{r._o.checked=e.target.checked;if(B.cur===r._i)postNui('change',{value:e.target.checked})};cc.append(c)}
-    else if(t==='slider'){const c=comp('<span class="slider-val"></span><div class="range-component"><div class="range-track"></div><div class="range-fill"></div><input type="range"></div>');
+    else if(t==='slider'){const c=comp('<div class="range-component"><div class="range-track"></div><div class="range-fill"></div><input type="range"></div><span class="slider-val"></span>');
       const rg=c.querySelector('input');
       rg.oninput=e=>{r._o.value=+e.target.value;patchRow(r,r._o,r._i)};
       /* change = relachement du curseur : on previent menu.lua une seule fois
@@ -1137,7 +1137,7 @@ function patchRow(r,o,i){
   r.classList.toggle('is-selected',B.cur===i);
   const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
   const bd=r.querySelector('.risky-badge span');if(bd&&o.badge)bd.textContent=String(o.badge);
-  const sv=r.querySelector('.slider-val');if(sv)sv.textContent=o.value??'';
+  const sv=r.querySelector('.slider-val');if(sv)sv.textContent=(o.value==null?'':String(o.value).replace('.','x'));
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;
   const vi=r.querySelector('.row-veh-icon');if(vi)vi.style.display=o.inVeh?'':'none';
   const rg=r.querySelector('input[type=range]');
