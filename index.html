@@ -2525,7 +2525,7 @@ addEventListener('keydown',e=>{
     var chip=String(r.sliderText!=null?r.sliderText:'');
     if(kind==='category'){ o.type='submenu'; }
     else if(kind==='toggle'){
-      if(choice){ o.type=['checkbox','scroll']; o.checked=!!r.on; o.options=[{label:chip}]; o.selected=1; }
+      if(choice){ o.type=['scroll','checkbox']; o.checked=!!r.on; o.options=[{label:chip}]; o.selected=1; } /* valeur a GAUCHE, toggle a DROITE */
       else if(r.sliderMin!=null||r.sliderMax!=null){ /* toggle + slider sur la MEME ligne (ex: Freecam + vitesse), slider a GAUCHE du toggle */
         o.type=['slider','checkbox']; o.checked=!!r.on;
         o.value=Number(r.sliderValue!=null?r.sliderValue:(r.sliderMin||0));
