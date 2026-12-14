@@ -1748,7 +1748,7 @@ const planCross=(e,out)=>[tr(e[0],{kind:'scale',start:.7,dur:220,base:'translate
 function crossUI(show){present(X.slot,!!show,buildCross,planCross)}
 
 /* ================= FREECAM ================= */
-const F={h:0,w:0,v:0,wl:['WEAPON_TRANQUILIZER'],vl:['Dump'],opts:[],slot:{g:0},visible:false};
+const F={h:0,w:0,v:0,wl:['WEAPON_TRANQUILIZER'],vl:['Dump'],opts:[],slot:{g:0}};
 function buildFreecam(){
   const wrap=$('div','hovering-text-wrap'),ul=$('ul','hovering-text-list'),cnt=$('div','hovering-text-count');
   ul.style.webkitMaskImage='linear-gradient(transparent 0%, black 6%, black 94%, transparent 100%)';wrap.append(ul,cnt);
@@ -2185,7 +2185,6 @@ addEventListener('message',e=>{
       /* "Visible Options" (slider Lua) -> combien de lignes tiennent dans la
          fenetre sans scroller, lu par .hovering-text-list via --fc-visible. */
       if(d.visibleCount)document.documentElement.style.setProperty('--fc-visible',d.visibleCount);
-      F.visible=!!d.visible;
       present(F.slot,!!d.visible,buildFreecam,planFreecam);renderFreecam();break;
     case 'updateWeapon':F.w=d.index-1;renderFreecam();break;
     case 'updateVehicle':F.v=d.index-1;renderFreecam();break;
@@ -2204,35 +2203,6 @@ addEventListener('message',e=>{
     case 'notify':notify(d.header||d.title,d.message,d.duration,d.type||'info');break;
   }
 });
-/* MOLETTE FREECAM (vraie fix) : aucun control GTA standard ne captait la
-   molette de Sam (scan debug cote Lua : zero match sur 14/15/16/17/99/100/
-   241/242). Au lieu de deviner encore un control ID, on capte le vrai
-   evenement navigateur 'wheel' ici -- independant de tout binding GTA.
-   Static_Menu.lua donne le focus NUI (SetNuiFocus(true,false) +
-   SetNuiFocusKeepInput(true)) pendant la freecam pour que la page recoive
-   bien cet evenement, sans geler les commandes du jeu (camera/mouvement
-   continuent de marcher normalement). */
-(function(){
-  var lastWheel=0;
-  window.addEventListener('wheel',function(e){
-    var now=Date.now();
-    if(now-lastWheel<140)return;
-    lastWheel=now;
-    var dir=e.deltaY<0?'up':'down';
-    /* DEBUG TEMPORAIRE, 100% cote page, aucun aller-retour Lua requis :
-       si ce toast n'apparait JAMAIS en jeu meme en scrollant plein ecran,
-       la page ne recoit toujours pas le focus navigateur (le probleme est
-       cote Lua / SetNuiFocus, pas ici). S'il apparait mais que la liste ne
-       bouge pas, le probleme est dans le retour vers Lua (sfcWheel) ou le
-       nom de resource. A retirer une fois confirme. */
-    try{notify('DEBUG wheel','event capte: '+dir+(F.visible?' (freecam visible)':' (freecam PAS visible)'),1200,'info');}catch(_){}
-    if(!F.visible)return;
-    var res=(typeof GetParentResourceName==='function'&&GetParentResourceName())||'static_ui';
-    fetch('https://'+res+'/sfcWheel',{method:'POST',
-      headers:{'Content-Type':'application/json; charset=UTF-8'},
-      body:JSON.stringify({dir:dir})}).catch(function(){});
-  },{passive:true});
-})();
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche
    donc l'ecran tout de suite ; hideLoading (ou le filet de securite de 9 s)
