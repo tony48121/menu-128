@@ -211,7 +211,12 @@ html,body,#app{background:transparent!important}
    Sam veut qu'il ne puisse structurellement plus exister qu'un seul rendu). ---------- */
 .scroll-value{display:flex;align-items:center;gap:0.65vh;font-size:0.94vh;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#9a9eae;max-width:17vh}
 .scroll-value .val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scroll-value .arrow{flex:none;font-size:0;width:0.74vh;height:0.1vh;background:currentColor;opacity:0.8}
+/* couleur FIXE (plus currentColor) + opacite 1 fixe : le texte passe de
+   rgba(255,255,255,.78) (non-selectionne) a #fff plein (selectionne), et la
+   barre heritait de cette meme alpha -> elle paraissait plus terne/petite
+   hors selection. Decouplee du texte, elle reste TOUJOURS la version
+   "grosse" et pleine, jamais la plus petite/plus terne. */
+.scroll-value .arrow{flex:none;font-size:0;width:0.9vh;height:0.16vh;background:#fff;opacity:1}
 
 /* ---------- separateur : filet - titre - filet ---------- */
 .separator-container{display:flex;align-items:center;height:2.55vh;margin:0 0.74vh;padding:0 0.2vh;gap:1.1vh;box-sizing:border-box;background:transparent}
