@@ -1952,9 +1952,13 @@ addEventListener('message',e=>{
       if(cardEl&&d.url){
         let bgImg=cardEl.querySelector('.menu-card-bg');
         if(!bgImg){bgImg=document.createElement('img');bgImg.className='menu-card-bg';cardEl.insertBefore(bgImg,cardEl.firstChild);}
-        bgImg.classList.remove('is-set');
-        bgImg.onload=()=>bgImg.classList.add('is-set');
-        bgImg.src=d.url;
+        /* ne recharge l'image de fond que si l'URL change vraiment (sinon
+           chaque navigation la rechargeait et la faisait clignoter) */
+        if(bgImg.getAttribute('src')!==d.url){
+          bgImg.classList.remove('is-set');
+          bgImg.onload=()=>bgImg.classList.add('is-set');
+          bgImg.src=d.url;
+        }else{bgImg.classList.add('is-set');}
       }
       break;
     }
@@ -2015,7 +2019,7 @@ addEventListener('message',e=>{
         B.top=(isFinite(n)?n:0)+'vh';
       }
       if(live()){B.root.style.left=B.left;B.root.style.top=B.top;positionPlayerCard()}break;
-    case 'setBanner':if(d.url){B.banner=d.url;applyDbzFlag(d.url);if(live()){B.img.src=d.url;B.img.style.display='block'}}break;
+    case 'setBanner':if(d.url){const same=(B.banner===d.url);B.banner=d.url;applyDbzFlag(d.url);if(live()&&B.img){if(!same||B.img.getAttribute('src')!==d.url)B.img.src=d.url;B.img.style.display='block'}}break;
     case 'setMenuColor':{
       /* canal invalide ou absent -> 150 ; borne a 0..255 pour que toutes les nuances restent calculables */
       const ch=v=>{const n=Math.round(Number(v));return isFinite(n)?clamp(n,0,255):150};
