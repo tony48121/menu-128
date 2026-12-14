@@ -984,10 +984,20 @@ function applyFooterLogo(lg,url){
 }
 function buildMenu(){
   const r=$('div','menu-root');r.style.cssText=`top:${B.top};left:${B.left};transform-origin:top left`+(B.uiScale&&B.uiScale!==1?`;transform:scale(${B.uiScale})`:'');
-  const ban=$('div','menu-banner'),img=$('img');img.alt='';
-  /* ancienne banniere chromee JUL par defaut totalement supprimee : la zone
-     banniere reste vide (fond uni) tant qu'aucune image (setBanner) n'est posee. */
-  if(B.banner)img.src=B.banner;else img.style.display='none';
+  const ban=$('div','menu-banner');
+  /* La banniere est RECYCLEE entre deux reconstructions (navigation = setCurrent
+     -> showMenu -> buildMenu). Sans ca, un nouveau <img> etait cree a chaque
+     render et son src repose -> la banniere (souvent un GIF) rechargeait/
+     clignotait a chaque mouvement dans le menu. On garde le meme noeud et on ne
+     touche son src QUE si l'URL change vraiment. */
+  const img=B.bannerImg||$('img');img.alt='';
+  if(B.banner){
+    if(img.getAttribute('src')!==B.banner)img.src=B.banner;
+    img.style.display='block';
+  }else{
+    img.removeAttribute('src');img.style.display='none';
+  }
+  B.bannerImg=img;
   applyDbzFlag(B.banner);
   ban.append(img);
   const crumb=$('div','menu-crumb'),tabs=$('div','menu-tabs');
