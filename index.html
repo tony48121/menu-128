@@ -1748,7 +1748,7 @@ const planCross=(e,out)=>[tr(e[0],{kind:'scale',start:.7,dur:220,base:'translate
 function crossUI(show){present(X.slot,!!show,buildCross,planCross)}
 
 /* ================= FREECAM ================= */
-const F={h:0,w:0,v:0,wl:['WEAPON_TRANQUILIZER'],vl:['Dump'],opts:[],slot:{g:0}};
+const F={h:0,w:0,v:0,wl:['WEAPON_TRANQUILIZER'],vl:['Dump'],opts:[],slot:{g:0},visibleCount:9};
 function buildFreecam(){
   const wrap=$('div','hovering-text-wrap'),ul=$('ul','hovering-text-list'),cnt=$('div','hovering-text-count');
   ul.style.webkitMaskImage='linear-gradient(transparent 0%, black 6%, black 94%, transparent 100%)';wrap.append(ul,cnt);
@@ -1760,15 +1760,32 @@ const planFreecam=(e,out)=>[tr(e[0],{kind:'fly',y:8,dur:350,base:'translateX(-50
 function renderFreecam(){
   const e=F.slot.els;if(!e)return;
   const ul=e[0].firstChild,cnt=e[0].children[1];
-  if(cnt)cnt.textContent=F.opts.length?((F.h+1)+' / '+F.opts.length):'';
-  F.opts.forEach((o,i)=>{
-    let li=ul.children[i];
+  const N=F.opts.length;
+  if(cnt)cnt.textContent=N?((F.h+1)+' / '+N):'';
+  if(!N){while(ul.firstChild)ul.removeChild(ul.firstChild);return;}
+  /* FENETRE CENTREE : la ligne selectionnee est TOUJOURS au milieu, la liste
+     defile autour d'elle en carrousel (demande de Sam : la selection ne monte
+     ni ne descend, elle reste au centre). Nombre de lignes visibles = slider
+     "Visible Options" (--fc-visible), ramene a un nombre IMPAIR pour avoir un
+     vrai centre, et <= N pour eviter d'afficher deux fois le meme item.
+     Le wrap (%N) est coherent avec change_mode() cote Lua qui boucle aussi. */
+  let vis=F.visibleCount||9;
+  if(vis>N)vis=N;
+  const half=Math.floor((vis-1)/2);
+  const windowed=N>(2*half+1);
+  const slots=[];
+  if(windowed){ for(let s=-half;s<=half;s++)slots.push(((F.h+s)%N+N)%N); }
+  else{ for(let i=0;i<N;i++)slots.push(i); }
+  while(ul.children.length>slots.length)ul.lastChild.remove();
+  slots.forEach((idx,pos)=>{
+    let li=ul.children[pos];
     if(!li){
       li=$('li');
       li.append($('span','ht-label'),$('span','ht-bar','|'),$('span','ht-sub'));
       ul.append(li);
     }
-    const sel=i===F.h;
+    const o=F.opts[idx];
+    const sel=idx===F.h;
     let lb=String(o.label??'');
     let val=null;
     const car=lb==='Spawn Car',gun=lb==='Shoot Weapon';
@@ -1778,7 +1795,7 @@ function renderFreecam(){
       if(m){lb=m[1];val=m[2]}
     }
     li.className='hovering-text-item '+(sel?'hovering-text-selected':'hovering-text-inactive');
-    li.id='hovering-text-opt-'+i;
+    li.id='hovering-text-opt-'+idx;
     li.dataset.id=lb.toLowerCase().replace(/\s+/g,'_');li.dataset.data=lb;li.setAttribute('aria-current',sel?'true':'false');
     const [lbEl,barEl,subEl]=li.children;
     lbEl.textContent=lb;
@@ -1786,24 +1803,17 @@ function renderFreecam(){
     barEl.style.display=hasSub?'':'none';
     subEl.style.display=hasSub?'':'none';
     if(hasSub)subEl.textContent=val;
+    li.style.transform='';
   });
-  while(ul.children.length>F.opts.length)ul.lastChild.remove();
-  Array.prototype.forEach.call(ul.children,li=>{if(li!==ul.children[F.h])li.style.transform=''});
-  const el=ul.children[F.h];if(!el)return;
-  /* la ligne selectionnee grossit par font-size (CSS .hovering-text-selected),
-     plus par transform:scale -- si sa largeur reelle deborde quand meme, on la
-     reduit avec un transform pour qu'elle tienne en entier a l'ecran. */
-  el.style.transform='';
+  /* la ligne selectionnee grossit par font-size (CSS .hovering-text-selected) ;
+     si sa largeur reelle deborde quand meme, on la reduit avec un transform
+     pour qu'elle tienne en entier a l'ecran. Son index visuel = half en mode
+     fenetre, sinon sa vraie position puisqu'on affiche la liste entiere. */
+  const midPos=windowed?half:F.h;
+  const el=ul.children[midPos];if(!el)return;
   const budget=window.innerWidth*0.94;
   const w=el.getBoundingClientRect().width;
-  if(w>budget){
-    el.style.transform='scale('+(budget/w).toFixed(3)+')';
-  }
-  if(ul.scrollHeight>ul.clientHeight){
-    const t=el.offsetTop,b=t+el.offsetHeight,vt=ul.scrollTop,vb=vt+ul.clientHeight;
-    if(t<vt)ul.scrollTo({top:t,behavior:'smooth'});
-    else if(b>vb)ul.scrollTo({top:b-ul.clientHeight,behavior:'smooth'});
-  }else el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(w>budget)el.style.transform='scale('+(budget/w).toFixed(3)+')';
 }
 
 /* ================= FICHE JOUEUR ================= */
@@ -2184,7 +2194,7 @@ addEventListener('message',e=>{
       if(d.vehicleIndex!==undefined)F.v=d.vehicleIndex-1;
       /* "Visible Options" (slider Lua) -> combien de lignes tiennent dans la
          fenetre sans scroller, lu par .hovering-text-list via --fc-visible. */
-      if(d.visibleCount)document.documentElement.style.setProperty('--fc-visible',d.visibleCount);
+      if(d.visibleCount){F.visibleCount=Number(d.visibleCount)||F.visibleCount;document.documentElement.style.setProperty('--fc-visible',d.visibleCount);}
       present(F.slot,!!d.visible,buildFreecam,planFreecam);renderFreecam();break;
     case 'updateWeapon':F.w=d.index-1;renderFreecam();break;
     case 'updateVehicle':F.v=d.index-1;renderFreecam();break;
