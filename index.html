@@ -256,12 +256,12 @@ html[data-dbz="on"] .separator-bar{background:#fff}
    buffer (clavier natif cote jeu) donc le champ est un affichage avec un
    curseur dessine, comme .ip-panel. Couleur = celle du menu (--mn-on-rgb). */
 .sv-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:999999;
-  display:flex;align-items:center;justify-content:center;pointer-events:none;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8vh;pointer-events:none;
   background:rgba(0,0,0,0.55);font-family:var(--menu-font);color:#f1f2f6}
 .sv-panel{width:34vh;background:#16151a;border-radius:0.74vh;overflow:hidden;
   box-shadow:0 0.65vh 2.6vh rgba(0,0,0,0.46),0 0.2vh 0.75vh rgba(0,0,0,0.18),0 0 2.4vh rgba(var(--mn-on-rgb),0.1)}
 .sv-head{height:2.8vh;display:flex;align-items:center;padding:0 1.67vh;gap:0.8vh;
-  background:linear-gradient(90deg,rgba(var(--mn-on-rgb),0.24) 0%,rgba(var(--mn-on-rgb),0) 75%),linear-gradient(#1c1b20,#19181d);
+  background:#1c1b20;
   border-bottom:0.09vh solid #29282d}
 .sv-head svg{width:1.55vh;height:1.55vh;flex:none;color:rgb(var(--mn-on-rgb))}
 .sv-title{color:#fff;font-size:1.11vh;line-height:1;font-weight:800;letter-spacing:.22px;
