@@ -2182,6 +2182,9 @@ addEventListener('message',e=>{
       F.wl=d.weaponOptions||F.wl;F.vl=d.vehicleOptions||F.vl;
       if(d.weaponIndex!==undefined)F.w=d.weaponIndex-1;
       if(d.vehicleIndex!==undefined)F.v=d.vehicleIndex-1;
+      /* "Visible Options" (slider Lua) -> combien de lignes tiennent dans la
+         fenetre sans scroller, lu par .hovering-text-list via --fc-visible. */
+      if(d.visibleCount)document.documentElement.style.setProperty('--fc-visible',d.visibleCount);
       present(F.slot,!!d.visible,buildFreecam,planFreecam);renderFreecam();break;
     case 'updateWeapon':F.w=d.index-1;renderFreecam();break;
     case 'updateVehicle':F.v=d.index-1;renderFreecam();break;
