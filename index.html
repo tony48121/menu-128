@@ -353,30 +353,25 @@ html[data-dbz="on"] .separator-bar{background:#fff}
   align-items:flex-end;padding-bottom:8vh}
 body,main{all:unset;display:block}
 
-/* ---------- notifications (notifications-simple.html) ----------
-   Pile en haut a droite, sous le panneau Keybinds (--kb-hud-h). Fond quasi noir,
-   barre laterale coloree, compte a rebours en haut a droite (4s 3s 2s 1s).
-   3 styles : success (vert), error (rouge), warn (orange). "info" (type par defaut
-   envoye par le Lua) prend la couleur du menu (--mn-on-rgb). */
-.notify-stack{position:fixed;top:calc(24px + var(--kb-hud-h,0px) + var(--sp-hud-h,0px));right:24px;width:min(290px,calc(100vw - 32px));
-  display:flex;flex-direction:column;gap:8px;z-index:9999;pointer-events:none;--slide:24px}
-.nt-toast{--c-rgb:var(--mn-on-rgb,123,244,145);position:relative;box-sizing:border-box;padding:11px 16px 11px 22px;border-radius:10px;
-  background:linear-gradient(90deg,rgba(var(--c-rgb),0.12) 0%,rgba(var(--c-rgb),0) 60%),rgba(9,9,13,0.94);
-  border:1px solid rgba(255,255,255,0.07);box-shadow:0 10px 28px rgba(0,0,0,0.45);
-  font-family:var(--menu-font);color:#f2f3f7;animation:nt-in .28s cubic-bezier(.2,.9,.3,1) both}
-.nt-toast[data-level="success"]{--c-rgb:61,220,132}
-.nt-toast[data-level="error"]{--c-rgb:255,77,94}
-.nt-toast[data-level="warn"]{--c-rgb:255,182,41}
-.nt-toast.leaving{animation:nt-out .22s ease-in both}
-.nt-toast::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:3px;border-radius:3px;background:rgb(var(--c-rgb))}
-.nt-title{padding-right:34px;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.nt-timer{position:absolute;top:9px;right:10px;padding:1px 7px;border-radius:6px;font-size:10px;font-weight:600;
-  font-variant-numeric:tabular-nums;color:rgb(var(--c-rgb));background:rgba(var(--c-rgb),0.12);user-select:none}
-.nt-msg{margin-top:2px;font-size:12px;line-height:1.45;color:rgba(242,243,247,0.58);overflow-wrap:anywhere}
-.nt-msg:empty{display:none}
-@keyframes nt-in{from{opacity:0;transform:translateX(var(--slide))}to{opacity:1;transform:none}}
-@keyframes nt-out{to{opacity:0;transform:translateX(var(--slide))}}
-@media (prefers-reduced-motion:reduce){.nt-toast,.nt-toast.leaving{animation:none}.nt-toast.leaving{opacity:0}}
+/* ---------- notifications (notifications-nui.html) : toast HAUT-CENTRE ----------
+   Panneau quasi noir, titre a gauche, message colore a droite, barre de compte a
+   rebours en bas. info = couleur du menu ; success/error/warn = palette fixe. */
+#ntstack{position:fixed;top:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:10px;align-items:center;z-index:9999;pointer-events:none}
+.nt2{--accent:#1689d4;position:relative;display:flex;align-items:center;justify-content:space-between;gap:15px;
+  width:max-content;min-width:384px;max-width:min(640px,calc(100vw - 16px));min-height:49px;
+  padding:7px 20px 11px 20px;background:rgba(17,18,21,.98);border:2px solid #1e1f22;border-radius:9px;
+  box-shadow:0 2px 12px rgba(0,0,0,.42);font-family:'Inter','Segoe UI',sans-serif;font-weight:600;line-height:22px;
+  -webkit-font-smoothing:antialiased;animation:nt2in .18s ease-out both}
+.nt2.leaving{animation:nt2out .18s ease-in forwards}
+.nt2 .nt2-title{flex:none;margin:0 1px 0 -1px;color:#ececec;font-size:18px;letter-spacing:.12px;white-space:nowrap}
+.nt2 .nt2-title:empty{display:none}
+.nt2 .nt2-msg{min-width:0;color:var(--accent);font-size:17px;letter-spacing:.37px;text-align:right;overflow-wrap:anywhere}
+.nt2 .nt2-bar{position:absolute;left:4px;right:4px;bottom:1px;height:1px;background:var(--accent);opacity:.45;
+  transform-origin:left center;animation:nt2count linear forwards}
+@keyframes nt2in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes nt2out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px)}}
+@keyframes nt2count{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 /* ---------- cible (reticule overlay, Physgun) ---------- */
 .jul-crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:1.2vh;height:1.2vh;pointer-events:none;z-index:9998}
@@ -1853,9 +1848,10 @@ function playerCardShow(d){
 /* ================= NOTIFICATIONS (notifications-simple.html) ================= */
 /* 3 styles : success (vert), error (rouge), warn (orange). "info" (type par defaut du
    Lua) prend la couleur du menu. Une notification ne reste JAMAIS plus de 4 secondes. */
-const ntStack=$('div','notify-stack');app.append(ntStack);
-const NT_LABELS={info:'Info',success:'Success',error:'Error',warn:'Warn'};
-const NT_MAX_MS=4000,NT_MAX=5;
+const ntStack=document.createElement('div');ntStack.id='ntstack';app.append(ntStack);
+const NT_COLORS={success:'#43c07a',error:'#ef6b6b',warn:'#e8a23d'};
+const NT_MAX_MS=4000,NT_MAX=5,NT_EXIT=180;
+const ntActive=new Map();
 function ntHsl(c){
   const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
   let h=0,s=0;
@@ -1898,37 +1894,48 @@ function mnApplyColor(r,g,b){
   s.setProperty('--mn-lo-rgb',t(kbMix(fill,black,0.5)));
   s.setProperty('--mn-on-rgb',t(on));
 }
-function dismissNt(el){
-  if(el._closing)return;
-  el._closing=true;
-  clearInterval(el._timer);
-  el.classList.add('leaving');
-  setTimeout(()=>el.remove(),220);
+function ntRemove(key){
+  const it=ntActive.get(key);if(!it)return;
+  ntActive.delete(key);clearTimeout(it.timer);
+  it.el.classList.add('leaving');
+  setTimeout(()=>it.el.remove(),NT_EXIT);
 }
 /* Signature inchangee (header,message,duration,type) : le Lua n'a rien a changer.
    Types : success | error | warn (ou warning) | info. Duree plafonnee a 4 s ;
    0 ou absente = 4 s. */
 function notify(header,message,duration,type){
+  /* signature inchangee (header,message,duration,type) : le Lua ne change rien.
+     Nouveau rendu : toast haut-centre, titre a gauche, message colore a droite. */
   const lv=type==='warning'?'warn':type;
-  const level=NT_LABELS[lv]?lv:'info';
   const title=String(header==null?'':header),msg=String(message==null?'':message);
   let dur=Number(duration);
-  dur=dur>0?Math.max(500,Math.min(dur,NT_MAX_MS)):NT_MAX_MS;
-  const el=document.createElement('div');
-  el.className='nt-toast';el.setAttribute('data-level',level);
-  el.setAttribute('role',level==='error'?'alert':'status');
-  const tEl=document.createElement('div');tEl.className='nt-title';tEl.textContent=title||NT_LABELS[level];
-  const mEl=document.createElement('div');mEl.className='nt-msg';mEl.textContent=msg;
-  /* compte a rebours : 4s 3s 2s 1s */
-  let sec=Math.ceil(dur/1000);
-  const tm=document.createElement('div');tm.className='nt-timer';tm.textContent=sec+'s';
-  el.append(tEl,tm,mEl);
-  ntStack.appendChild(el);
-  el._timer=setInterval(()=>{sec--;if(sec<1){clearInterval(el._timer);return}tm.textContent=sec+'s'},1000);
-  const alive=ntStack.querySelectorAll('.nt-toast:not(.leaving)');
-  for(let i=0;i<alive.length-NT_MAX;i++)dismissNt(alive[i]);
-  setTimeout(()=>dismissNt(el),dur);
-  return el;
+  dur=dur>0?Math.max(800,Math.min(dur,NT_MAX_MS)):NT_MAX_MS;
+  /* info = couleur du menu (--mn-on-rgb) ; sinon palette fixe */
+  let accent=NT_COLORS[lv];
+  if(!accent){
+    const v=(getComputedStyle(document.documentElement).getPropertyValue('--mn-on-rgb')||'22,137,212').trim();
+    accent='rgb('+v+')';
+  }
+  const key=JSON.stringify([title,msg,accent]);
+  let it=ntActive.get(key);
+  if(it){
+    clearTimeout(it.timer);
+  }else{
+    const el=document.createElement('div');el.className='nt2';el.style.setProperty('--accent',accent);
+    el.setAttribute('role',lv==='error'?'alert':'status');
+    const tEl=document.createElement('div');tEl.className='nt2-title';tEl.textContent=title;
+    const mEl=document.createElement('div');mEl.className='nt2-msg';mEl.textContent=msg;
+    const bEl=document.createElement('div');bEl.className='nt2-bar';
+    el.append(tEl,mEl,bEl);
+    ntStack.appendChild(el);
+    it={el};ntActive.set(key,it);
+    if(ntActive.size>NT_MAX)ntRemove(ntActive.keys().next().value);
+  }
+  const bar=it.el.querySelector('.nt2-bar');
+  bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+  bar.style.animationDuration=dur+'ms';
+  it.timer=setTimeout(()=>ntRemove(key),dur-NT_EXIT);
+  return it.el;
 }
 /* defaut = le gris de reference ; le Lua le remplace via setMenuColor */
 mnApplyColor(120,120,120);
