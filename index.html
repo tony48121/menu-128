@@ -399,6 +399,10 @@ html[data-dbz="on"] .separator-bar{background:#fff}
   align-items:flex-end;padding-bottom:8vh}
 body,main{all:unset;display:block}
 
+/* Mode Bind : le curseur n'a aucune raison d'apparaitre a l'ecran (le bind se
+   fait au clavier / boutons de souris detectes hors curseur). */
+body.bind-mode,body.bind-mode *{cursor:none!important}
+
 /* ---------- notifications (notifications-nui.html) : toast HAUT-CENTRE ----------
    Panneau quasi noir, titre a gauche, message colore a droite, barre de compte a
    rebours en bas. info = couleur du menu ; success/error/warn = palette fixe. */
@@ -2736,6 +2740,9 @@ addEventListener('keydown',e=>{
     if(!s||typeof s!=='object') return;
     armBridge();
     lastState=s;
+
+    /* Mode bind = pas de souris : on coupe le curseur sur toute la page. */
+    document.body.classList.toggle('bind-mode', s.mode==='keybind' && s.open!==false);
 
     if(typeof s.theme==='string'&&s.theme) J('theme',{name:s.theme});
     if(typeof s.menuColorRgb==='string'&&s.menuColorRgb.length){
