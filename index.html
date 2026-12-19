@@ -437,7 +437,12 @@ body.bind-mode,body.bind-mode *{cursor:none!important}
    seul renderFreecam a ete ajuste pour poser label/barre/sous-valeur dans des
    spans separes (comme .label/.bar/.sub dans le fichier fourni). */
 .hovering-text-wrap{position:fixed;bottom:8vh;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:none;width:94vw;font-family:var(--menu-font);pointer-events:none;padding:1vh 2vh}
-.hovering-text-list{list-style:none;margin:0;padding:0;text-align:center;pointer-events:none;user-select:none;width:100%;max-height:calc(var(--fc-visible,9) * (1.3vh * 1.4 + 0.5vh));overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;align-items:center;scroll-behavior:smooth;gap:0.17vh}
+/* MAJ (Sam) : plus de max-height/overflow. renderFreecam ne dessine QUE les
+   lignes de la fenetre (curseur mobile), donc le clamp de hauteur ne servait
+   plus qu'a trancher la ligne selectionnee quand elle arrivait en bas -> la
+   descente cachait la selection. Sans clamp, la selection est TOUJOURS visible,
+   en bas comme en haut, symetrique. */
+.hovering-text-list{list-style:none;margin:0;padding:0;text-align:center;pointer-events:none;user-select:none;width:100%;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:0.17vh}
 .hovering-text-item{position:relative;display:flex;align-items:baseline;justify-content:center;gap:0.67vh;padding:0.17vh 0;line-height:1.3;transition:opacity .15s ease;transform-origin:center;white-space:nowrap;min-width:27vh}
 .hovering-text-item .ht-label,.hovering-text-item .ht-sub{font-weight:400;font-size:2vh;color:#a9adb0;text-shadow:0 0.08vh 0.25vh rgba(0,0,0,0.7),0 0 0.5vh rgba(0,0,0,0.4);white-space:nowrap;transition:all .15s ease}
 .hovering-text-item .ht-bar{font-weight:300;font-size:2vh;color:rgba(170,175,178,0.6);transition:all .15s ease}
