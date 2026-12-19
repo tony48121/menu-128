@@ -1768,7 +1768,10 @@ function buildFreecam(){
   const wrap=$('div','hovering-text-wrap');
   const col=$('div','hovering-text-col');
   const ul=$('ul','hovering-text-list'),cnt=$('div','hovering-text-count');
-  ul.style.webkitMaskImage='linear-gradient(transparent 0%, black 6%, black 94%, transparent 100%)';
+  /* MAJ (Sam) : plus de masque degrade. Il faisait fondre la 1re et la derniere
+     ligne dans le transparent ; maintenant la fenetre dessine pile les lignes a
+     montrer, donc le haut ET le bas restent 100% opaques. */
+  ul.style.webkitMaskImage='none';ul.style.maskImage='none';
   col.append(ul,cnt);wrap.append(col);
   const cr=$('div','fc-cross');
   cr.innerHTML='<i class="fc-bar fc-v"></i><i class="fc-bar fc-h"></i>';
