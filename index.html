@@ -831,12 +831,19 @@ ul{list-style-type:disc}
        - juste sous le trait : NOIR, puis le corps vire bleu-sombre vers le bas.
        - barre bleue vive CENTREE en bas (::after). */
   border-top:0!important;border-left:0!important;border-right:0!important;
+  /* FONDU DOUX (Sam) : le degrade ne pique plus l'accent a 85% pile en bas
+     (bord net = la "coupure"). Il monte en douceur vers un leger reflet accent
+     au milieu (~60%) puis REDESCEND dans le noir en bas ET en haut -> plus de
+     coupure visible, le bord bas se fond dans le noir progressivement. L'accent
+     vif reste porte par la barre ::after. Beaucoup de paliers = zero banding. */
   background:linear-gradient(180deg,
-    #070709 0%,
-    #0b0a0b 24%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 30%, #080809) 50%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 58%, #06090d) 78%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 85%, #070b10) 100%)!important;
+    #050507 0%,
+    #08080a 16%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 18%, #0a0b0e) 38%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 34%, #090a0e) 58%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 22%, #08090b) 76%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 8%, #060608) 90%,
+    #050507 100%)!important;
   box-shadow:inset 0 0.3vh 0.4vh rgba(0,0,0,0.5)!important;
   text-shadow:0 0.1vh 0.25vh rgba(0,0,0,0.7)!important}
 /* barre en BAS : trait NET ~60% de largeur, de la COULEUR DU MENU, fondu doux
@@ -856,9 +863,10 @@ ul{list-style-type:disc}
      sous une touche maintenue, chaque nouveau top re-cible la glisse, elle ne
      desynchronise jamais (contrairement a l'ancien scrollIntoView smooth). */
   transition:top 0.12s cubic-bezier(.22,.61,.36,1)!important;
-  /* z-index AU-DESSUS des lignes (menu-item = 1) -> pendant la glisse le cadre
-     PASSE PAR-DESSUS le texte des options et les separateurs (ex. "PEDS"). */
-  z-index:2!important}
+  /* z-index SOUS les lignes (menu-item = 1) -> le cadre passe EN DESSOUS du texte,
+     des toggles, des sliders et de tout le contenu des options (demande de Sam).
+     Il reste au-dessus des separateurs, qui sont des elements statiques. */
+  z-index:0!important}
 .menu-root .menu-item.is-selected .name,.menu-root .menu-item.is-selected .caret-icon,
 .menu-root .menu-item.is-selected .scroll-value,.menu-root .menu-item.is-selected .slider-val{color:#fff!important}
 /* ---- separateurs : fines lignes grises + texte gris majuscules espace ---- */
@@ -1312,14 +1320,21 @@ function onScroll(){}
    cadre restait fige sur une ancienne position, en decalage avec la ligne
    selectionnee. Le saut instantane est le seul etat toujours juste, meme en
    maintenant la touche enfoncee. */
-function moveHl(t){
+function moveHl(t, instant){
   const h=B.hl;if(!h){B.hlTop=t;return}
-  // On ne coupe PLUS les animations : la transition CSS sur `top` (voir
-  // .menu-root .selection-highlight) fait glisser le cadre vers la nouvelle
-  // ligne. Comme une transition CSS re-cible toujours la derniere valeur de
-  // top, une touche maintenue ne desynchronise pas (le cadre rattrape la
-  // selection et s'arrete dessus des qu'on relache).
-  B.hlTop=t;h.style.top=t+'px';
+  // Glisse par defaut (transition CSS sur `top`). instant=true (quand la LISTE
+  // scrolle parce qu'on est au bord avec encore des options) -> placement DIRECT,
+  // sans animation : on coupe la transition le temps du saut puis on la remet.
+  // La transition CSS est en !important -> il faut setProperty(...,'important')
+  // pour la neutraliser, et removeProperty pour rendre la main a la feuille (glisse).
+  if(instant){
+    h.style.setProperty('transition','none','important');
+    B.hlTop=t;h.style.top=t+'px';
+    void h.offsetWidth;                 // commit le saut sans transition
+    h.style.removeProperty('transition');// re-active la glisse pour la suite
+  }else{
+    B.hlTop=t;h.style.top=t+'px';
+  }
 }
 const curRow=()=>B.menu[B.cur]&&B.menu[B.cur].type!='divider'?B.rows[B.cur]:null;
 /* Garantit que la ligne selectionnee est TOUTE ENTIERE dans la zone visible.
@@ -1328,21 +1343,23 @@ const curRow=()=>B.menu[B.cur]&&B.menu[B.cur].type!='divider'?B.rows[B.cur]:null
    precedente et la liste ne rattrape jamais -> la selection sortait de l'ecran
    et restait a moitie coupee. Ici le calcul est synchrone et deterministe. */
 function ensureVisible(el){
-  const L=B.list;if(!el||!L)return;
+  const L=B.list;if(!el||!L)return false;
   const cs=getComputedStyle(L);
   const padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
   const t=el.offsetTop,b=t+el.offsetHeight,vt=L.scrollTop,vb=vt+L.clientHeight;
   /* Le rembourrage de la liste (0.6vh en haut et en bas) DOIT rester visible :
      sans lui, la barre de selection vient se coller a 0,3 px du bord et se
      confondre avec le pied de page, comme si elle sortait du panneau. */
+  const before=L.scrollTop;
   if(t-padT<vt)L.scrollTop=Math.max(0,t-padT);
   else if(b+padB>vb)L.scrollTop=Math.max(0,b+padB-L.clientHeight);
+  return L.scrollTop!==before;   // true = la liste a scrolle (bord) -> placement direct
 }
 function refresh(){
   if(!live())return;
   renderItems();updCounter();
   setEmptyState(!Array.isArray(B.menu)||B.menu.length===0);
-  const el=curRow();if(el){moveHl(el.offsetTop);ensureVisible(el)}
+  const el=curRow();if(el){const scrolled=ensureVisible(el);moveHl(el.offsetTop,scrolled)}
   bar();
 }
 /* Un menu qui s'affiche signifie que l'interface est prete : on retire
