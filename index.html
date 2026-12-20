@@ -774,6 +774,11 @@ ul{list-style-type:disc}
      bas laisse carre. overflow:hidden deja present -> l'image est rognee. */
   border-radius:0.7vh 0.7vh 0 0!important}
 .menu-root .menu-head .menu-tabs{background:rgba(8,8,12,0.95)!important}
+/* SUPPRESSION (Sam) : les deux liseres gauche/droite qui depassaient dans l'ecart
+   entre la banniere et les onglets = la bordure laterale de .menu-head. La
+   banniere et les onglets ont deja leur propre fond + coins arrondis, le cadre
+   du head ne sert a rien ici -> on le retire. */
+.menu-root .menu-head{border:0!important}
 /* coins du MENU (corps liste + pied) au MEME rayon que les onglets : 0.7vh.
    card = coins HAUT arrondis (le bas rejoint le pied) ; footer = coins BAS. */
 .menu-root .menu-card{border-radius:0.7vh!important}
@@ -845,7 +850,15 @@ ul{list-style-type:disc}
 .menu-root .selection-highlight{
   background:rgba(var(--mn-acc-rgb),0.55)!important;
   border:0.08vh solid rgba(var(--mn-acc-rgb),0.95)!important;
-  box-shadow:0 0 0.4vh 0.02vh rgba(var(--mn-acc-rgb),0.85)!important;border-radius:0.35vh!important}
+  box-shadow:0 0 0.4vh 0.02vh rgba(var(--mn-acc-rgb),0.85)!important;border-radius:0.35vh!important;
+  /* ANIMATION (Sam) : le cadre de selection GLISSE vers la nouvelle ligne au lieu
+     de sauter -> on le voit monter/descendre. Transition CSS = auto-corrective :
+     sous une touche maintenue, chaque nouveau top re-cible la glisse, elle ne
+     desynchronise jamais (contrairement a l'ancien scrollIntoView smooth). */
+  transition:top 0.12s cubic-bezier(.22,.61,.36,1)!important;
+  /* z-index AU-DESSUS des lignes (menu-item = 1) -> pendant la glisse le cadre
+     PASSE PAR-DESSUS le texte des options et les separateurs (ex. "PEDS"). */
+  z-index:2!important}
 .menu-root .menu-item.is-selected .name,.menu-root .menu-item.is-selected .caret-icon,
 .menu-root .menu-item.is-selected .scroll-value,.menu-root .menu-item.is-selected .slider-val{color:#fff!important}
 /* ---- separateurs : fines lignes grises + texte gris majuscules espace ---- */
@@ -1301,7 +1314,11 @@ function onScroll(){}
    maintenant la touche enfoncee. */
 function moveHl(t){
   const h=B.hl;if(!h){B.hlTop=t;return}
-  h.getAnimations().forEach(a=>a.cancel());
+  // On ne coupe PLUS les animations : la transition CSS sur `top` (voir
+  // .menu-root .selection-highlight) fait glisser le cadre vers la nouvelle
+  // ligne. Comme une transition CSS re-cible toujours la derniere valeur de
+  // top, une touche maintenue ne desynchronise pas (le cadre rattrape la
+  // selection et s'arrete dessus des qu'on relache).
   B.hlTop=t;h.style.top=t+'px';
 }
 const curRow=()=>B.menu[B.cur]&&B.menu[B.cur].type!='divider'?B.rows[B.cur]:null;
