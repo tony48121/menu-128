@@ -831,19 +831,18 @@ ul{list-style-type:disc}
        - juste sous le trait : NOIR, puis le corps vire bleu-sombre vers le bas.
        - barre bleue vive CENTREE en bas (::after). */
   border-top:0!important;border-left:0!important;border-right:0!important;
-  /* FONDU DOUX (Sam) : le degrade ne pique plus l'accent a 85% pile en bas
-     (bord net = la "coupure"). Il monte en douceur vers un leger reflet accent
-     au milieu (~60%) puis REDESCEND dans le noir en bas ET en haut -> plus de
-     coupure visible, le bord bas se fond dans le noir progressivement. L'accent
-     vif reste porte par la barre ::after. Beaucoup de paliers = zero banding. */
+  /* FONDU DOUX du HAUT (Sam) : le BAS reste comme avant (accent 58% a 78%,
+     accent 85% a 100%). On ne lisse que la MONTEE du haut : l'ancien saut
+     #0b0a0b(24%) -> accent 30%(50%) faisait la coupure. Paliers rapproches du
+     noir vers l'accent -> plus de cassure en haut, le bas inchange. */
   background:linear-gradient(180deg,
-    #050507 0%,
-    #08080a 16%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 18%, #0a0b0e) 38%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 34%, #090a0e) 58%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 22%, #08090b) 76%,
-    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 8%, #060608) 90%,
-    #050507 100%)!important;
+    #070709 0%,
+    #09090b 15%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 10%, #0a0a0d) 32%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 22%, #090a0e) 46%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 38%, #08090d) 60%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 58%, #06090d) 78%,
+    color-mix(in srgb, rgb(var(--mn-acc-rgb)) 85%, #070b10) 100%)!important;
   box-shadow:inset 0 0.3vh 0.4vh rgba(0,0,0,0.5)!important;
   text-shadow:0 0.1vh 0.25vh rgba(0,0,0,0.7)!important}
 /* barre en BAS : trait NET ~60% de largeur, de la COULEUR DU MENU, fondu doux
