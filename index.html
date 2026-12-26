@@ -3040,26 +3040,30 @@ addEventListener('keydown',e=>{
 #sw_wheel{width:84vmin;height:84vmin;margin-bottom:5vmin;overflow:visible;transition:transform .25s cubic-bezier(.2,1.4,.4,1);}
 #sw_overlay.sw_hidden #sw_wheel{transform:scale(.8) rotate(-12deg);}
 #sw_overlay .sw_slice{transition:transform .16s cubic-bezier(.2,1.5,.4,1);}
-#sw_overlay .sw_back{fill:url(#sw_noir);stroke:rgba(124,200,255,.18);stroke-width:1.2;transition:fill .12s,stroke .12s;}
-#sw_overlay .sw_rim{fill:none;stroke:#1e90ff;stroke-width:5;opacity:.28;transition:opacity .12s;}
+#sw_overlay .sw_back{fill:url(#sw_noir);stroke:rgba(var(--mn-acc-rgb),.18);stroke-width:1.2;transition:fill .12s,stroke .12s;}
+#sw_overlay .sw_rim{fill:none;stroke:rgb(var(--mn-acc-rgb));stroke-width:5;opacity:.28;transition:opacity .12s;}
 #sw_overlay .sw_icon{fill:none;stroke:#e4eefa;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
 #sw_overlay .sw_name{fill:#b9c8dc;font-size:14px;font-weight:600;letter-spacing:1.6px;text-anchor:middle;text-transform:uppercase;}
-#sw_overlay .sw_slice.sw_active{filter:drop-shadow(0 0 14px rgba(30,144,255,.75));}
-#sw_overlay .sw_slice.sw_active .sw_back{fill:url(#sw_actif);stroke:#7cc8ff;stroke-width:2;}
-#sw_overlay .sw_slice.sw_active .sw_rim{opacity:1;stroke:#7cc8ff;}
+#sw_overlay .sw_slice.sw_active{filter:drop-shadow(0 0 14px rgba(var(--mn-acc-rgb),.75));}
+#sw_overlay .sw_slice.sw_active .sw_back{fill:rgba(var(--mn-acc-rgb),.55);stroke:rgb(var(--mn-acc-rgb));stroke-width:2;}
+#sw_overlay .sw_slice.sw_active .sw_rim{opacity:1;stroke:rgb(var(--mn-acc-rgb));}
 #sw_overlay .sw_slice.sw_active .sw_name{fill:#fff;}
 #sw_overlay .sw_slice.sw_active .sw_icon{stroke:#fff;filter:drop-shadow(0 0 4px #fff);}
-#sw_overlay .sw_deco{fill:none;stroke:#1e90ff;}
+#sw_overlay .sw_deco{fill:none;stroke:rgb(var(--mn-acc-rgb));}
+#sw_overlay .sw_pfill{fill:rgb(var(--mn-acc-rgb));}
 #sw_pointer{transition:opacity .15s;opacity:0;}
 #sw_info{position:absolute;margin-bottom:5vmin;width:28vmin;text-align:center;color:#fff;pointer-events:none;}
-#sw_big{width:9vmin;height:9vmin;fill:none;stroke:#7cc8ff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
-  filter:drop-shadow(0 0 8px rgba(30,144,255,.8));}
+#sw_big{width:9vmin;height:9vmin;fill:none;stroke:rgb(var(--mn-acc-rgb));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 8px rgba(var(--mn-acc-rgb),.8));}
 #sw_label{font-size:2.8vmin;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-top:1.2vmin;}
 #sw_desc{font-size:1.7vmin;color:#9fb2c8;margin-top:.6vmin;}
+/* curseur = simple point (plus d'anneau de points autour), teinte menu */
 #sw_cursor{position:fixed;left:0;top:0;width:6vmin;height:6vmin;margin:-3vmin 0 0 -3vmin;pointer-events:none;opacity:0;
-  overflow:visible;filter:drop-shadow(0 0 5px #1e90ff);z-index:2147483001;}
-#sw_cursor .sw_pts{fill:none;stroke:#7cc8ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 10.47;animation:sw_spin 6s linear infinite;}
-@keyframes sw_spin{to{transform:rotate(360deg);}}
+  overflow:visible;filter:drop-shadow(0 0 5px rgb(var(--mn-acc-rgb)));z-index:2147483001;}
+#sw_cursor .sw_ring{fill:none;stroke:rgb(var(--mn-acc-rgb));stroke-width:3;}
+/* teinte le centre et le dessin actif a la couleur du menu */
+#sw_actif stop:first-child{stop-color:color-mix(in srgb,rgb(var(--mn-acc-rgb)) 14%,#05070a);}
+#sw_actif stop:last-child{stop-color:rgb(var(--mn-acc-rgb));}
 </style>
 <div id="sw_overlay" class="sw_hidden">
   <svg id="sw_wheel" viewBox="-320 -320 640 640">
@@ -3071,16 +3075,13 @@ addEventListener('keydown',e=>{
         <stop offset=".48" stop-color="#06162c"/><stop offset="1" stop-color="#1263b8"/>
       </radialGradient>
     </defs>
-    <circle class="sw_deco" r="311" stroke-width="1" opacity=".35"/>
-    <circle class="sw_deco" r="304" stroke-width="3" stroke-dasharray="2 13.9" opacity=".5"/>
     <g id="sw_slices"></g>
     <circle r="129" fill="#05080d" fill-opacity=".94"/>
     <circle class="sw_deco" r="129" stroke-width="2" opacity=".6"/>
-    <circle class="sw_deco" r="119" stroke-width="1" stroke-dasharray="3 6" opacity=".4"/>
-    <g id="sw_pointer"><path class="sw_deco" d="M -36 -123.6 A 128.7 128.7 0 0 1 36 -123.6" stroke-width="6" stroke-linecap="round"/><path d="M -7 -112 L 0 -122 L 7 -112 Z" fill="#7cc8ff"/></g>
+    <g id="sw_pointer"><path class="sw_deco" d="M -36 -123.6 A 128.7 128.7 0 0 1 36 -123.6" stroke-width="6" stroke-linecap="round"/><path class="sw_pfill" d="M -7 -112 L 0 -122 L 7 -112 Z"/></g>
   </svg>
   <div id="sw_info"><svg id="sw_big" viewBox="0 0 24 24"></svg><div id="sw_label"></div><div id="sw_desc"></div></div>
-  <svg id="sw_cursor" viewBox="-25 -25 50 50"><circle class="sw_pts" r="20"/><circle r="4" fill="#fff"/></svg>
+  <svg id="sw_cursor" viewBox="-25 -25 50 50"><circle class="sw_ring" r="9"/><circle r="4.5" fill="#fff"/></svg>
 </div>
 <script>
 (function(){
@@ -3163,11 +3164,10 @@ addEventListener('keydown',e=>{
 <style>
 #sd_cursor{position:fixed;left:0;top:0;width:5.4vmin;height:5.4vmin;margin:-2.7vmin 0 0 -2.7vmin;
   pointer-events:none;opacity:0;overflow:visible;z-index:2147483600;
-  filter:drop-shadow(0 0 5px rgba(30,144,255,.9));transition:opacity .12s;}
-#sd_cursor .sd_ring{fill:none;stroke:#7cc8ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 10.47;animation:sd_spin 5s linear infinite;}
-@keyframes sd_spin{to{transform:rotate(360deg);}}
+  filter:drop-shadow(0 0 5px rgba(var(--mn-acc-rgb),.9));transition:opacity .12s;}
+#sd_cursor .sd_ring{fill:none;stroke:rgb(var(--mn-acc-rgb));stroke-width:3;}
 </style>
-<svg id="sd_cursor" viewBox="-25 -25 50 50"><circle class="sd_ring" r="20"/><circle r="4.5" fill="#fff"/></svg>
+<svg id="sd_cursor" viewBox="-25 -25 50 50"><circle class="sd_ring" r="9"/><circle r="4.5" fill="#fff"/></svg>
 <script>
 (function(){
   const cur = document.getElementById('sd_cursor');
