@@ -907,6 +907,152 @@ ul{list-style-type:disc}
    "Definir la touche" n'a pas lieu d'etre dans le pied (absent des captures). */
 .static-skin .footer-keybtn{display:none!important}
 
+/* ============================================================
+   STATIC SKIN v2 — passe de polish visuel (CSS only, accent-driven).
+   Posee APRES les regles existantes : a specificite egale, c'est elle
+   qui gagne. Ne touche ni a la structure, ni au JS, ni au Lua.
+   ============================================================ */
+/* -- profondeur : ombre portee douce sous tout le menu + sheen haut -- */
+.menu-root{filter:drop-shadow(0 1.1vh 2.2vh rgba(0,0,0,0.55)) drop-shadow(0 0.2vh 0.5vh rgba(0,0,0,0.45))}
+.menu-root .menu-head,.menu-root .menu-card{
+  background:linear-gradient(180deg,rgba(17,19,24,0.94) 0%,rgba(10,11,15,0.95) 55%,rgba(7,8,11,0.96) 100%)!important;
+  border-color:rgba(255,255,255,0.14)!important}
+/* filet lumineux tout en haut de la tete (sheen) */
+.menu-root .menu-head::before{content:"";position:absolute;left:0;right:0;top:0;height:0.1vh;z-index:6;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.22) 50%,rgba(255,255,255,0) 100%)}
+/* banniere : cadrage + vignette basse meme sans image (pas de trou noir brut) */
+.menu-root .menu-banner{box-shadow:inset 0 -2.2vh 2vh -1.6vh rgba(0,0,0,0.85),inset 0 0 0 0.1vh rgba(255,255,255,0.05)!important;
+  background:radial-gradient(130% 100% at 50% 0%,#12151b 0%,#070809 100%)!important}
+
+/* -- ligne selectionnee : degrade vif + liseré net + reflet interne + halo maitrise -- */
+.menu-root .selection-highlight{
+  background:linear-gradient(180deg,rgba(var(--mn-acc-rgb),0.46) 0%,rgba(var(--mn-acc-rgb),0.60) 100%)!important;
+  border:0.1vh solid rgba(var(--mn-acc-rgb),1)!important;
+  box-shadow:inset 0 0.1vh 0 rgba(255,255,255,0.28),inset 0 -0.3vh 0.5vh rgba(0,0,0,0.25),
+    0 0 0.55vh rgba(var(--mn-acc-rgb),0.75),0 0.2vh 0.9vh rgba(var(--mn-acc-rgb),0.30)!important;
+  border-radius:0.4vh!important}
+/* barre d'accent a gauche de la selection (repere visuel net) */
+.menu-root .selection-highlight::before{content:"";position:absolute;left:0.18vh;top:18%;bottom:18%;width:0.26vh;border-radius:0.2vh;
+  background:#fff;box-shadow:0 0 0.5vh rgba(255,255,255,0.8)}
+
+/* -- onglet actif : degrade propre 2 temps + barre basse nette, halo resserre -- */
+.menu-root .tab-item.active,.menu-root .tab-item.active:hover,
+.menu-root .menu-tabs .tab-item:only-child,.menu-root .menu-tabs.single .tab-item,
+.menu-root .menu-tabs .tab-item:only-child:hover,.menu-root .menu-tabs.single .tab-item:hover{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 8%,#0a0b0e) 0%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 30%,#090a0e) 55%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 72%,#07090d) 100%)!important;
+  box-shadow:inset 0 0.12vh 0 rgba(255,255,255,0.14),inset 0 0.3vh 0.4vh rgba(0,0,0,0.45)!important}
+.menu-root .tab-item.active::after,
+.menu-root .menu-tabs .tab-item:only-child::after,.menu-root .menu-tabs.single .tab-item::after{
+  height:0.5vh!important;left:20%!important;right:20%!important;
+  box-shadow:0 0 0.7vh 0.08vh rgba(var(--mn-acc-rgb),0.95),0 0 1.6vh 0.25vh rgba(var(--mn-acc-rgb),0.55)!important}
+
+/* -- toggle : piste ON degradee + reflet, pouce avec ombre douce -- */
+.menu-root .toggle-switch input:checked ~ .toggle-track{
+  background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 82%,#fff) 0%,rgb(var(--mn-acc-rgb)) 55%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 78%,#000) 100%)!important;
+  box-shadow:inset 0 0.1vh 0.15vh rgba(255,255,255,0.35),0 0 0.4vh rgba(var(--mn-acc-rgb),0.5)!important}
+.menu-root .toggle-track{background:linear-gradient(180deg,#191b21 0%,#111318 100%)!important;box-shadow:inset 0 0.1vh 0.2vh rgba(0,0,0,0.5)!important}
+.menu-root .toggle-thumb{box-shadow:0 0.12vh 0.3vh rgba(0,0,0,0.5),0 0 0.15vh rgba(0,0,0,0.3)!important}
+
+/* -- slider : piste fine sombre, remplissage net, pouce avec halo accent -- */
+.menu-root .range-track{background:rgba(255,255,255,0.13)!important;border:0!important;height:0.3vh!important;border-radius:0.3vh!important;box-shadow:inset 0 0.05vh 0.1vh rgba(0,0,0,0.4)!important}
+.menu-root .range-fill{background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 80%,#fff) 0%,rgb(var(--mn-acc-rgb)) 100%)!important;height:0.3vh!important;border-radius:0.3vh!important;box-shadow:0 0 0.45vh rgba(var(--mn-acc-rgb),0.65)!important}
+.menu-root .range-component input[type="range"]::-webkit-slider-thumb{width:0.95vh!important;height:0.95vh!important;background:#fff!important;border:0!important;box-shadow:0 0 0.2vh rgba(0,0,0,0.6),0 0 0.55vh rgba(var(--mn-acc-rgb),0.9)!important;margin-top:-0.33vh!important}
+.menu-root .range-component input[type="range"]::-moz-range-thumb{width:0.95vh!important;height:0.95vh!important;background:#fff!important;border:0!important;box-shadow:0 0 0.55vh rgba(var(--mn-acc-rgb),0.9)!important}
+
+/* -- separateurs un peu plus lisibles + libelle avec legere teinte accent -- */
+.menu-root .separator-bar{background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.16) 50%,rgba(255,255,255,0) 100%)!important;height:0.09vh!important}
+.menu-root .separator-text{color:rgba(255,255,255,0.46)!important;letter-spacing:0.18em!important}
+
+/* -- hairline d'accent tout en haut de la liste (raccord tete <-> card) -- */
+.menu-root .menu-card::before{content:"";position:absolute;left:0;right:0;top:0;height:0.1vh;z-index:6;pointer-events:none;
+  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0) 0%,rgba(var(--mn-acc-rgb),0.5) 50%,rgba(var(--mn-acc-rgb),0) 100%)}
+
+/* -- pied : filet clair haut + compteur un poil plus lisible -- */
+.menu-root .footer-counter{color:rgba(255,255,255,0.68)!important;font-variant-numeric:tabular-nums}
+.menu-root .footer-brand{color:rgba(255,255,255,0.64)!important}
+
+/* ======================= STATIC SKIN v3 — raffinement ======================= */
+/* texte des lignes non selectionnees un peu plus net */
+.menu-root .menu-item .name{color:rgba(241,242,246,0.96)!important}
+.menu-root .caret-icon{color:#9aa0b2!important}
+/* barre d'accent de selection : plus discrete, teintee accent clair */
+.menu-root .selection-highlight::before{top:24%;bottom:24%;width:0.22vh;background:color-mix(in srgb,rgb(var(--mn-acc-rgb)) 25%,#fff);
+  box-shadow:0 0 0.45vh rgba(var(--mn-acc-rgb),0.9)}
+/* onglet actif : bas plus sature -> lit comme UNE pastille pleine (comme en jeu),
+   et coins alignes sur la tete pour tuer le double-liseré */
+.menu-root .tab-item.active,.menu-root .tab-item.active:hover,
+.menu-root .menu-tabs .tab-item:only-child,.menu-root .menu-tabs.single .tab-item,
+.menu-root .menu-tabs .tab-item:only-child:hover,.menu-root .menu-tabs.single .tab-item:hover{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 14%,#0a0b0e) 0%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 48%,#090a0e) 50%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 95%,#05070a) 100%)!important;
+  border-radius:0.55vh 0.55vh 0.3vh 0.3vh!important}
+/* anneau exterieur tres leger, teinte accent -> le menu lit comme un seul bloc */
+.menu-root .menu-head{box-shadow:inset 0 0 0 0.1vh rgba(var(--mn-acc-rgb),0.10)!important}
+.menu-root .menu-card{box-shadow:inset 0 0 0 0.1vh rgba(var(--mn-acc-rgb),0.10),inset 0.1vh 0 0 rgba(255,255,255,0.05),inset -0.1vh 0 0 rgba(255,255,255,0.05)!important}
+/* bas de banniere : filet accent net qui cadre l'image vers les onglets */
+.menu-root .menu-banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0.14vh;z-index:5;pointer-events:none;
+  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0) 0%,rgba(var(--mn-acc-rgb),0.65) 50%,rgba(var(--mn-acc-rgb),0) 100%);
+  box-shadow:0 0 0.8vh rgba(var(--mn-acc-rgb),0.45)}
+
+/* ======================= STATIC SKIN v4 — derniers details ======================= */
+/* barre de selection : rentree du bord, nette mais discrete */
+.menu-root .selection-highlight::before{left:0.32vh!important}
+/* fond de banniere plus vivant si l'image manque/charge (l'image reelle passe
+   par-dessus en z-index 2, donc aucun effet quand elle est la) */
+.menu-root .menu-banner{background:
+    radial-gradient(120% 140% at 50% -20%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 14%,#0c0f14) 0%,#0a0c10 42%,#070809 100%)!important}
+/* reflet diagonal tres doux en travers de la ligne selectionnee (effet verre) */
+.menu-root .menu-item.is-selected{background:linear-gradient(115deg,rgba(255,255,255,0.05) 0%,rgba(255,255,255,0) 38%)!important}
+/* survol clavier/souris des lignes non selectionnees : leger fond pour le repere */
+.menu-root .menu-item:not(.is-selected):hover{background:rgba(var(--mn-acc-rgb),0.07)!important}
+/* valeur numerique (60) et "DARK" : un cran plus lisibles */
+.menu-root .slider-val{color:#8c90a0!important}
+
+/* ======================= STATIC SKIN v5 — fermeture ======================= */
+/* fermeture de profondeur : legere ombre interne en bas de la liste */
+.menu-root .menu-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.2vh;z-index:5;pointer-events:none;
+  background:linear-gradient(0deg,rgba(0,0,0,0.38) 0%,rgba(0,0,0,0) 100%)}
+/* pied : filet clair en haut + coins bas coherents avec la carte */
+.menu-root .menu-footer{box-shadow:inset 0 0.1vh 0 rgba(255,255,255,0.06),inset 0 0 0 0.1vh rgba(var(--mn-acc-rgb),0.10)!important;
+  border-radius:0 0 0.42vh 0.42vh!important}
+/* la pastille accent reste nette : on garantit la rondeur de l'echantillon couleur */
+.menu-root .color-swatch,.menu-root .row-color,.menu-root .color-chip{border:0.1vh solid rgba(255,255,255,0.25)!important;
+  box-shadow:0 0 0.4vh rgba(0,0,0,0.5),inset 0 0.1vh 0 rgba(255,255,255,0.25)!important}
+
+/* ======================= STATIC SKIN v6 — punch de la selection ======================= */
+/* la ligne selectionnee doit CLAQUER en vert vif comme en jeu (reference) :
+   degrade plus sature + liseré clair + halo franc mais propre. */
+.menu-root .selection-highlight{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 90%,#0a140c) 0%,
+    rgb(var(--mn-acc-rgb)) 48%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 82%,#02110a) 100%)!important;
+  border:0.12vh solid color-mix(in srgb,rgb(var(--mn-acc-rgb)) 55%,#fff)!important;
+  box-shadow:inset 0 0.12vh 0 rgba(255,255,255,0.35),inset 0 -0.3vh 0.5vh rgba(0,0,0,0.30),
+    0 0 0.7vh rgba(var(--mn-acc-rgb),0.85),0 0.2vh 1.1vh rgba(var(--mn-acc-rgb),0.45)!important}
+/* texte/chevron de la ligne selectionnee : blanc franc + ombre pour lisibilite sur vert vif */
+.menu-root .menu-item.is-selected .name,.menu-root .menu-item.is-selected .caret-icon{
+  color:#fff!important;text-shadow:0 0.1vh 0.3vh rgba(0,0,0,0.55)!important}
+
+/* ======================= STATIC SKIN v7 — onglet actif PLEIN VERT ======================= */
+/* Avant : le degrade de l'onglet actif etait quasi NOIR en haut -> on voyait du
+   "noir derriere l'onglet". Ici l'onglet actif est VERT sur toute sa hauteur
+   (pastille brillante), comme la reference en jeu. Plus aucun noir. */
+.menu-root .tab-item.active,.menu-root .tab-item.active:hover,
+.menu-root .menu-tabs .tab-item:only-child,.menu-root .menu-tabs.single .tab-item,
+.menu-root .menu-tabs .tab-item:only-child:hover,.menu-root .menu-tabs.single .tab-item:hover{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 72%,#ffffff) 0%,
+    rgb(var(--mn-acc-rgb)) 46%,
+    color-mix(in srgb,rgb(var(--mn-acc-rgb)) 82%,#000000) 100%)!important;
+  box-shadow:inset 0 0.14vh 0 rgba(255,255,255,0.40),inset 0 -0.3vh 0.5vh rgba(0,0,0,0.22)!important;
+  border-radius:0.55vh 0.55vh 0 0!important}
+
 </style>
 </head>
 <body>
