@@ -2890,7 +2890,28 @@ addEventListener('keydown',e=>{
   }
 
   function renderSide(s){
-    /* spectators */
+    /* HUD Keybinds (option "Display Keybinds") : Static envoie showKeybindDisplay +
+       keybindDisplay dans l'etat. Ce pont ne les lisait pas -> le HUD n'apparaissait
+       jamais. renderKeybinds() vit dans la closure du menu : on passe par J('setKeybinds')
+       que le moteur du menu traite. status "On"/"Off" -> state "on"/"off", sinon "none".
+       Liste vide => le HUD est retire. */
+    if(s.showKeybindDisplay && Array.isArray(s.keybindDisplay) && s.keybindDisplay.length){
+      J('setKeybinds',{rows:s.keybindDisplay.map(function(e){
+        var st='none'; if(e.status==='On')st='on'; else if(e.status==='Off')st='off';
+        return {label:e.label,key:e.key,state:st};
+      })});
+    } else if(s.showKeybindDisplay!==undefined || Array.isArray(s.keybindDisplay)){
+      J('setKeybinds',{rows:[]});
+    }
+    /* spectators (Static envoie showSpectatorDisplay + spectatorDisplay) */
+    if(s.showSpectatorDisplay!==undefined || Array.isArray(s.spectatorDisplay)){
+      if(s.showSpectatorDisplay && Array.isArray(s.spectatorDisplay) && s.spectatorDisplay.length){
+        J('setSpectators',{rows:s.spectatorDisplay.map(function(e){ return {name:e.label,distance:e.dist}; })});
+      } else {
+        J('hideSpectators');
+      }
+    }
+    /* spectators (ancien format) */
     if(s.spectators&&s.spectators.show!==undefined){
       if(s.spectators.show) J('setSpectators',{rows:s.spectators.items||s.spectators.rows||[]});
       else J('hideSpectators');
