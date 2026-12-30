@@ -1093,7 +1093,7 @@ function buildMenu(){
   const head=$('div','menu-head');head.append(ban,crumb,tabsBar,tabs);
   const card=$('div','menu-card');card.append(body);
   r.append(head,card,sb,foot);app.append(r);
-  Object.assign(B,{root:r,img,crumbEl:crumb,tabsEl:tabs,sb,trackEl:trk,thumb,list,hl,cnt,logoEl:logo,brandEl:brand,rows:[],arrowPx:0});
+  Object.assign(B,{root:r,img,crumbEl:crumb,tabsEl:tabs,sb,trackEl:trk,thumb,list,hl,cnt,logoEl:logo,brandEl:brand,rows:[],arrowPx:0,selEl:null,_selMenu:null,_selList:null});
   renderTabs();renderCrumb();applyBar();applyBannerOffset();
   return [r];
 }
@@ -1221,10 +1221,10 @@ function mkRow(o){
     else if(t==='link')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
     else if(t==='color')cc.append(comp('<span class="swatch"></span>'));
     else if(t==='checkbox'){const c=comp('<span class="row-veh-icon" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-2 2-1.5-3.7A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8"/><rect x="3" y="10" width="18" height="8" rx="2"/><path d="M7 14h.01M17 14h.01M5 18v2M19 18v2"/></svg></span><label class="toggle-switch"><input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
-      c.querySelector('input').onchange=e=>{r._o.checked=e.target.checked;if(B.cur===r._i)postNui('change',{value:e.target.checked})};cc.append(c)}
+      c.querySelector('input').onchange=e=>{r._o.checked=e.target.checked;r._k=null;if(B.cur===r._i)postNui('change',{value:e.target.checked})};cc.append(c)}
     else if(t==='slider'){const c=comp('<div class="range-component"><div class="range-track"></div><div class="range-fill"></div><input type="range"></div><span class="slider-val"></span>');
       const rg=c.querySelector('input');
-      rg.oninput=e=>{r._o.value=+e.target.value;patchRow(r,r._o,r._i)};
+      rg.oninput=e=>{r._o.value=+e.target.value;r._k=null;patchRow(r,r._o,r._i)};
       /* change = relachement du curseur : on previent menu.lua une seule fois
          par geste (et seulement si la ligne est bien la ligne active). */
       rg.onchange=e=>{if(B.cur===r._i)postNui('change',{value:+e.target.value})};cc.append(c)}
@@ -1258,12 +1258,27 @@ function patchRow(r,o,i){
   if(sc)sc.textContent=o.options?.[o.selected-1]?.label||o.options?.[0]?.label||(!o.options||o.options.length===0?'Loading...':'None');
   const sw=r.querySelector('.swatch');if(sw)sw.style.background=o.color||'#fff';
 }
+function rowKey(o){
+  if(!o||typeof o!=='object')return '';
+  let k=String(o.type)+'|'+(o.label==null?'':o.label)+'|'+(o.icon||'')+'|'+(o.checked?1:0)+'|'+(o.inVeh?1:0)+'|'+(o.badge||'')+'|'+(o.value==null?'':o.value)+'|'+(o.min==null?'':o.min)+'|'+(o.max==null?'':o.max)+'|'+(o.step==null?'':o.step)+'|'+(o.color||'');
+  if(o.options){for(let j=0;j<o.options.length;j++)k+='|'+(o.options[j]&&o.options[j].label!=null?o.options[j].label:'');k+='#'+(o.selected==null?'':o.selected)}
+  return k;
+}
+function syncSelection(){
+  const cur=(B.menu[B.cur]&&B.menu[B.cur].type!='divider')?B.rows[B.cur]:null;
+  if(B.selEl&&B.selEl!==cur)B.selEl.classList.remove('is-selected');
+  if(cur&&B.selEl!==cur)cur.classList.add('is-selected');
+  B.selEl=cur;
+}
 function renderItems(){
   if(!Array.isArray(B.menu))B.menu=[];
   B.menu.forEach((o,i)=>{
     let row=B.rows[i];
-    if(!row||row._s!==sig(o)){const n=mkRow(o);n._s=sig(o);row?row.replaceWith(n):B.list.append(n);row=B.rows[i]=n}
-    patchRow(row,o,i);
+    const sg=o?sig(o):'';
+    if(!row||row._s!==sg){const n=mkRow(o);n._s=sg;row?row.replaceWith(n):B.list.append(n);row=B.rows[i]=n;row._k=null}
+    row._i=i;row._o=o;
+    const k=rowKey(o);
+    if(row._k!==k){row._k=k;patchRow(row,o,i)}
   });
   while(B.rows.length>B.menu.length)B.rows.pop().remove();
 }
@@ -1281,9 +1296,16 @@ function setEmptyState(on){
   e.append($('div','menu-empty-hint','Re-injecte menu.lua (voir F8).'));
   B.list.append(e);
 }
-function updCounter(){
+function selectableList(){
   if(!Array.isArray(B.menu))B.menu=[];
-  const s=B.menu.reduce((a,o,i)=>(o&&o.type!=='divider'&&a.push(i),a),[]);
+  if(B._selMenu===B.menu&&B._selList)return B._selList;
+  const s=[];
+  for(let i=0;i<B.menu.length;i++){const o=B.menu[i];if(o&&o.type!=='divider')s.push(i)}
+  B._selMenu=B.menu;B._selList=s;
+  return s;
+}
+function updCounter(){
+  const s=selectableList();
   let n=0;
   if(s.length){const p=s.indexOf(B.cur);n=p!==-1?p+1:s.reduce((b,x,k)=>Math.abs(x-B.cur)<Math.abs(s[b]-B.cur)?k:b,0)+1}
   if(B.cnt)B.cnt.textContent=`${n} / ${s.length}`;
@@ -1301,7 +1323,7 @@ function bar(){
        CURSEUR a l'interieur continue de suivre la ligne SELECTIONNEE dans la liste. */
     B.trackH=Math.max(20,Math.round((B.sb?B.sb.clientHeight:L.clientHeight)+innerHeight*0.0054));
     B.over=L.scrollHeight>L.clientHeight+1;
-    const sels=(Array.isArray(B.menu)?B.menu:[]).reduce((a,o,i)=>(o&&o.type!=='divider'&&a.push(i),a),[]),n=sels.length;
+    const sels=selectableList(),n=sels.length;
     const k=Math.max(0,sels.indexOf(B.cur)),minH=Math.round(innerHeight*0.064);
     /* zone utile du curseur = piste moins les deux fleches (haut et bas) */
     B.arrowPx=Math.round(innerHeight*0.011);
@@ -1359,8 +1381,14 @@ function ensureVisible(el){
 }
 function refresh(){
   if(!live())return;
-  renderItems();updCounter();
+  renderItems();syncSelection();updCounter();
   setEmptyState(!Array.isArray(B.menu)||B.menu.length===0);
+  const el=curRow();if(el){const scrolled=ensureVisible(el);moveHl(el.offsetTop,scrolled)}
+  bar();
+}
+function refreshSelection(){
+  if(!live())return;
+  syncSelection();updCounter();
   const el=curRow();if(el){const scrolled=ensureVisible(el);moveHl(el.offsetTop,scrolled)}
   bar();
 }
@@ -1369,8 +1397,8 @@ function refresh(){
    APRES la sequence de chargement du script, son ecran de boot (9 s de
    filet de securite) restait devant le menu : on appuyait sur la touche,
    le panneau etait bien construit... mais cache par l'overlay. */
-const showMenu=()=>{
-  B.closed=false;hideLoading();present(B.slot,true,buildMenu,planMenu);refresh();
+const showMenu=(deferRefresh)=>{
+  B.closed=false;hideLoading();present(B.slot,true,buildMenu,planMenu);if(!deferRefresh)refresh();
   /* Doit apparaitre TOUT SEUL a chaque lancement du menu tant qu'aucune
      touche n'est enregistree -> branche sur showMenu (toujours appelee a
      chaque ouverture), pas sur buildMenu (qui peut ne pas re-executer si
@@ -2155,7 +2183,7 @@ addEventListener('message',e=>{
   if(!d||typeof d!=='object')return;
   switch(d.action){
     /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
-    case 'open':showMenu();break;
+    case 'open':showMenu(d.deferRefresh===true);break;
     case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
     case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
     case 'close':hideMenuNow();break;
@@ -2221,10 +2249,27 @@ addEventListener('message',e=>{
          uniquement par setCurrent, on rouvre au-dela de 1,5 s apres la fermeture. */
       if(B.closed&&Date.now()-(B.closedAt||0)<1500)break;
       showMenu();break;
+    case 'staticActiveRow':
+      B.cur=(parseInt(d.current,10)||1)-1;
+      refreshSelection();
+      break;
     case 'showMenu':d.visible?showMenu():hideMenuNow();break;
-    case 'setTabs':B.tabs=d.tabs||[];B.tab=d.index;B.tabCat=d.cat||'';renderTabs();break;
+    case 'setTabs':{
+      const tabs=Array.isArray(d.tabs)?d.tabs:[];
+      const idx=d.index, cat=d.cat||'';
+      let same=Array.isArray(B.tabs)&&B.tabs.length===tabs.length&&B.tab===idx&&String(B.tabCat||'')===String(cat);
+      if(same){for(let i=0;i<tabs.length;i++){if(B.tabs[i]!==tabs[i]){same=false;break}}}
+      B.tabs=tabs;B.tab=idx;B.tabCat=cat;
+      if(!same)renderTabs();
+      break;
+    }
     case 'setTabIndex':B.tab=d.index||0;renderTabs();break;
-    case 'resetTabs':B.tabs=['Main Menu'];B.tab=0;renderTabs();break;
+    case 'resetTabs':{
+      const same=Array.isArray(B.tabs)&&B.tabs.length===1&&B.tabs[0]==='Main Menu'&&B.tab===0;
+      B.tabs=['Main Menu'];B.tab=0;
+      if(!same)renderTabs();
+      break;
+    }
     case 'setMenuPos':
       if(d.x!==undefined)B.left=d.x+'vh';
       if(d.y!==undefined){
@@ -2246,7 +2291,13 @@ addEventListener('message',e=>{
       s.setProperty('--accent-rgb',`${r},${g},${b}`);
       s.setProperty('--accent-light',`${lt(r)},${lt(g)},${lt(b)}`);s.setProperty('--line-rgb',`${lt(r)},${lt(g)},${lt(b)}`);
       mnApplyColor(r,g,b);break}
-    case 'setBreadcrumb':B.crumb=Array.isArray(d.parts)?d.parts:(d.path?String(d.path).split('>').map(s=>s.trim()):[]);renderCrumb();break;
+    case 'setBreadcrumb':{
+      const parts=Array.isArray(d.parts)?d.parts:(d.path?String(d.path).split('>').map(s=>s.trim()):[]);
+      const key=parts.join('>');
+      B.crumb=parts;
+      if(B._crumbKey!==key){B._crumbKey=key;renderCrumb();}
+      break;
+    }
     case 'setTabStyle':document.documentElement.dataset.tabs=d.style||'';break;
     case 'setSelectStyle':document.documentElement.dataset.select=d.style||'';break;
     case 'setEdgeStyle':document.documentElement.dataset.edge=d.style||'';break;
@@ -2858,8 +2909,11 @@ addEventListener('keydown',e=>{
     if(!s.open){ J('close'); return; }
 
     /* ouvrir d'abord (showMenu remet B.closed=false), sinon un setCurrent
-       recu juste apres un close est ignore pendant 1,5 s par le moteur JUL. */
-    J('open');
+       recu juste apres un close est ignore pendant 1,5 s par le moteur JUL.
+       Le refresh complet est laisse a setCurrent quand il suit (evite un
+       double rendu), sinon on rafraichit tout de suite. */
+    var deferRefresh = s.mode!=='keybind' && !s.loading;
+    J('open', deferRefresh ? {deferRefresh:true} : undefined);
 
     if(s.loading){ J('showLoading',{status:'Chargement...'}); }
     else { J('hideLoading'); }
@@ -2991,8 +3045,7 @@ addEventListener('keydown',e=>{
   window.staticSetActiveRow=function(activeRow,footerRight){
     if(!lastState||!lastState.open) return false;
     lastState.activeRow=Number(activeRow)||1;
-    var rows=Array.isArray(lastState.rows)?lastState.rows:[];
-    J('setCurrent',{current:lastState.activeRow,menu:rows.map(rowToJul)});
+    J('staticActiveRow',{current:lastState.activeRow});
     return true;
   };
   window.__staticWWShow=function(){}; window.__staticWWUpdate=function(){}; window.__staticWWHide=function(){};
